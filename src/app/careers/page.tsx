@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Briefcase, 
@@ -17,7 +18,6 @@ import {
   Sparkles,
   ArrowRight
 } from 'lucide-react';
-import ApplicationForm from '@/components/careers/ApplicationForm';
 import { supabase } from '@/lib/supabaseClient';
 import ReactMarkdown from 'react-markdown';
 
@@ -57,7 +57,6 @@ export default function CareersPage() {
   
   // State for modals
   const [detailPosition, setDetailPosition] = useState<JobPosition | null>(null);
-  const [applyPositionTitle, setApplyPositionTitle] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchPositions = async () => {
@@ -217,13 +216,13 @@ export default function CareersPage() {
                         <span>View Details</span>
                       </button>
 
-                      <button
-                        onClick={() => setApplyPositionTitle(pos.title)}
-                        className="px-6 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-colors flex items-center justify-center gap-1.5"
+                      <Link
+                        href={`/careers/apply/${encodeURIComponent(pos.id)}`}
+                        className="btn-primary px-6 py-3 text-sm"
                       >
                         <span>Apply Now</span>
                         <ChevronRight className="h-4 w-4" />
-                      </button>
+                      </Link>
                     </div>
                   </motion.div>
                 );
@@ -352,59 +351,15 @@ export default function CareersPage() {
                   >
                     Close
                   </button>
-                  <button
-                    onClick={() => {
-                      const title = detailPosition.title;
-                      setDetailPosition(null);
-                      setApplyPositionTitle(title);
-                    }}
-                    className="px-7 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-colors flex items-center gap-2"
+                  <Link
+                    href={`/careers/apply/${encodeURIComponent(detailPosition.id)}`}
+                    onClick={() => setDetailPosition(null)}
+                    className="btn-primary px-7 py-3 text-sm"
                   >
                     <span>Apply For This Position</span>
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </Link>
                 </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* 2. APPLICATION FORM MODAL */}
-      <AnimatePresence>
-        {applyPositionTitle && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setApplyPositionTitle(null)}
-              className="fixed inset-0 bg-slate-950/70 backdrop-blur-md"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-xl shadow-lg border border-slate-200 dark:border-slate-800 overflow-hidden z-10 my-8 max-h-[90vh] flex flex-col"
-            >
-              <div className="p-6 sm:p-8 overflow-y-auto">
-                <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
-                  <div>
-                    <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Internship Application</h2>
-                    <p className="text-blue-600 dark:text-blue-400 font-medium text-sm mt-1">{applyPositionTitle}</p>
-                  </div>
-                  <button
-                    onClick={() => setApplyPositionTitle(null)}
-                    className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
-                  >
-                    <X className="h-6 w-6" />
-                  </button>
-                </div>
-                
-                <ApplicationForm 
-                  position={applyPositionTitle} 
-                  onSuccess={() => setApplyPositionTitle(null)} 
-                />
               </div>
             </motion.div>
           </div>
