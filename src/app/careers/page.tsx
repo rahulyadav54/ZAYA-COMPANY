@@ -21,7 +21,7 @@ import ApplicationForm from '@/components/careers/ApplicationForm';
 import { supabase } from '@/lib/supabaseClient';
 import ReactMarkdown from 'react-markdown';
 
-const getIconForCategory = (category: string) => {
+const getIconForCategory = (category?: string) => {
   switch (category?.toLowerCase()) {
     case 'design': return Palette;
     case 'tech': return Code;
@@ -39,12 +39,24 @@ const getShortPreview = (text: string, maxLength: number = 130) => {
   return cleanText.substring(0, maxLength) + '...';
 };
 
+interface JobPosition {
+  id: string;
+  title: string;
+  category?: string;
+  type?: string;
+  location?: string;
+  duration?: string;
+  description: string;
+  created_at?: string;
+  [key: string]: unknown;
+}
+
 export default function CareersPage() {
-  const [positions, setPositions] = useState<any[]>([]);
+  const [positions, setPositions] = useState<JobPosition[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   
   // State for modals
-  const [detailPosition, setDetailPosition] = useState<any | null>(null);
+  const [detailPosition, setDetailPosition] = useState<JobPosition | null>(null);
   const [applyPositionTitle, setApplyPositionTitle] = useState<string | null>(null);
 
   useEffect(() => {

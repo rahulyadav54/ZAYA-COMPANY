@@ -7,8 +7,20 @@ import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabaseClient';
 import { Newspaper, ChevronRight, Loader2, Calendar, User } from 'lucide-react';
 
+interface MagazinePost {
+  id: string;
+  title: string;
+  excerpt?: string;
+  content?: string;
+  category?: string;
+  image_url?: string;
+  author?: string;
+  created_at: string;
+  [key: string]: unknown;
+}
+
 export default function MagazinePage() {
-  const [posts, setPosts] = useState<any[]>([]);
+  const [posts, setPosts] = useState<MagazinePost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {

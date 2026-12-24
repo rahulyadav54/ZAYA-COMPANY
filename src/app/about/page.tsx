@@ -23,12 +23,8 @@ import {
   CheckSquare, 
   Rocket, 
   RefreshCw, 
-  Zap, 
   Layers, 
   Users2, 
-  ShieldCheck, 
-  Award,
-  Globe
 } from 'lucide-react';
 import TeamSection from '@/components/home/TeamSection';
 

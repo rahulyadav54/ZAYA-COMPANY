@@ -17,13 +17,31 @@ import {
   X, 
   ArrowRight,
   Info,
-  Clock,
-  Zap
 } from 'lucide-react';
+
+interface PortfolioProduct {
+  id: string;
+  name: string;
+  tagline: string;
+  category: string;
+  status: string;
+  statusColor?: string;
+  image: string;
+  icon: React.ComponentType<{ className?: string }>;
+  iconBg: string;
+  shortDesc: string;
+  description: string;
+  features: string[];
+  targetUsers: string[];
+  panels?: string[];
+  ebookCategories?: string[];
+  learnMoreUrl?: string;
+  externalUrl?: string;
+}
 
 export default function PortfolioPage() {
   const [activeCategory, setActiveCategory] = useState<string>('All');
-  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<PortfolioProduct | null>(null);
 
   const categories = [
     'All',
