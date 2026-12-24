@@ -1,15 +1,20 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useQuery, keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabaseClient';
-import { FileText, Search, MoreVertical, Loader2, Download, CheckCircle, XCircle, Plus, X, Trash2, Upload, FileUp } from 'lucide-react';
+import { FileText, Search, Loader2, Download, CheckCircle, XCircle, Plus, X, Trash2, Upload, FileUp, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 
 export default function ApplicationsPage() {
-  const [applications, setApplications] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('created_at.desc');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,35 +30,40 @@ export default function ApplicationsPage() {
     cover_letter: ''
   });
 
-  const fetchApplications = async () => {
-    setIsLoading(true);
-    let applicationList: any[] = [];
-    
-    // 1. Try API Route
-    try {
-      const res = await fetch('/api/admin/applications');
+  const {
+    data: appsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ['admin-applications', page, search, statusFilter, sortBy],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: '20',
+        search,
+        status: statusFilter,
+        sort: sortBy,
+      });
+      const res = await fetch(`/api/admin/applications?${params.toString()}`);
       const json = await res.json();
-      if (json.success && Array.isArray(json.applications) && json.applications.length > 0) {
-        applicationList = json.applications;
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'Failed to load applications');
       }
-    } catch (e) {
-      console.warn("API applications error:", e);
-    }
+      return json as {
+        applications: any[];
+        pagination: { page: number; limit: number; total: number; totalPages: number };
+      };
+    },
+    placeholderData: keepPreviousData,
+  });
 
-    // 2. Client fallback
-    if (applicationList.length === 0) {
-      const { data, error } = await supabase
-        .from('applications')
-        .select('*')
-        .order('applied_at', { ascending: false });
+  const applications = appsData?.applications || [];
+  const pagination = appsData?.pagination || { page: 1, limit: 20, total: 0, totalPages: 1 };
 
-      if (!error && data) {
-        applicationList = data;
-      }
-    }
-
-    setApplications(applicationList);
-    setIsLoading(false);
+  const fetchApplications = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['admin-applications'] });
+    await queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
   };
 
   const handleAddApplication = async (e: React.FormEvent) => {
@@ -181,9 +191,49 @@ export default function ApplicationsPage() {
     document.body.removeChild(link);
   };
 
-  useEffect(() => {
-    fetchApplications();
-  }, []);
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.length === applications.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(applications.map((a) => a.id));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    if (!confirm(`Permanently delete ${selectedIds.length} selected application(s)? This cannot be undone.`)) return;
+    const res = await fetch(`/api/admin/applications?ids=${encodeURIComponent(selectedIds.join(','))}`, {
+      method: 'DELETE',
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      alert(json.error || 'Bulk delete failed');
+      return;
+    }
+    setSelectedIds([]);
+    await fetchApplications();
+  };
+
+  const handleBulkReject = async () => {
+    if (selectedIds.length === 0) return;
+    if (!confirm(`Mark ${selectedIds.length} selected application(s) as rejected?`)) return;
+    const res = await fetch('/api/admin/applications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: selectedIds, status: 'rejected' }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      alert(json.error || 'Bulk update failed');
+      return;
+    }
+    setSelectedIds([]);
+    await fetchApplications();
+  };
 
   const deleteApplication = async (id: string) => {
     if (!confirm('Are you sure you want to permanently delete this application? This action cannot be undone.')) return;
@@ -299,64 +349,143 @@ export default function ApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-foreground">Job Applications</h1>
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">Job Applications</h1>
+          <p className="text-xs text-slate-500 mt-0.5">{pagination.total} total candidates</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
             <input 
-              type="text" 
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search applicants..." 
-              className="pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/50 w-full sm:w-64 text-foreground"
+              className="pl-9 pr-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:border-blue-600 w-48 sm:w-56 text-foreground"
             />
           </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-foreground"
+          >
+            <option value="all">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <select
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value);
+              setPage(1);
+            }}
+            className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-foreground"
+          >
+            <option value="created_at.desc">Newest First</option>
+            <option value="created_at.asc">Oldest First</option>
+            <option value="full_name.asc">Name A–Z</option>
+          </select>
           <button 
             onClick={exportToCSV}
-            className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-xl text-sm font-bold transition-colors"
+            className="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
             title="Download CSV"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5" />
             Export CSV
           </button>
           <button 
             onClick={() => setShowBulkModal(true)}
-            className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-xl text-sm font-bold transition-colors"
+            className="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
           >
-            <FileUp className="h-4 w-4" />
+            <FileUp className="h-3.5 w-3.5" />
             Bulk Import
           </button>
           <button 
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-bold transition-colors"
+            className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             Add Application
           </button>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      {selectedIds.length > 0 && (
+        <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-4 py-2 flex items-center justify-between text-xs">
+          <span className="font-semibold text-blue-700 dark:text-blue-300">
+            {selectedIds.length} selected
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleBulkReject()}
+              className="px-2.5 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-50"
+            >
+              Reject Selected
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleBulkDelete()}
+              className="px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white font-semibold"
+            >
+              Delete Selected
+            </button>
+          </div>
+        </div>
+      )}
+
+      {isError && (
+        <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/30 px-4 py-3 flex items-center justify-between text-xs text-red-700 dark:text-red-300">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4" />
+            Failed to load applications.
+          </span>
+          <button type="button" onClick={() => void refetch()} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
+      )}
+
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-950/50 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
-                <th className="px-6 py-4">Applicant</th>
-                <th className="px-6 py-4">Position</th>
-                <th className="px-6 py-4">Applied</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Actions</th>
+              <tr className="bg-slate-50 dark:bg-slate-950/50 text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                <th className="px-4 py-3 w-8">
+                  <input
+                    type="checkbox"
+                    checked={applications.length > 0 && selectedIds.length === applications.length}
+                    onChange={toggleSelectAll}
+                    className="rounded border-slate-300"
+                  />
+                </th>
+                <th className="px-4 py-3">Applicant</th>
+                <th className="px-4 py-3">Position</th>
+                <th className="px-4 py-3">Applied</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {isLoading ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
-                    <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-                  </td>
-                </tr>
+                Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td colSpan={6} className="px-4 py-3">
+                      <div className="h-8 bg-slate-100 dark:bg-slate-800 rounded" />
+                    </td>
+                  </tr>
+                ))
               ) : applications.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
+                  <td colSpan={6} className="px-6 py-12 text-center text-xs text-slate-500">
                     No applications found.
                   </td>
                 </tr>
@@ -364,16 +493,24 @@ export default function ApplicationsPage() {
                 applications.map((app) => (
                   <React.Fragment key={app.id}>
                     <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="font-bold text-foreground">{app.full_name}</div>
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(app.id)}
+                          onChange={() => toggleSelect(app.id)}
+                          className="rounded border-slate-300"
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-semibold text-sm text-foreground">{app.full_name}</div>
                         <div className="text-xs text-slate-500 dark:text-slate-400">{app.email}</div>
                         <div className="text-xs text-slate-500 dark:text-slate-400">{app.phone}</div>
                       </td>
-                      <td className="px-6 py-4 text-foreground text-sm font-medium">
+                      <td className="px-4 py-3 text-foreground text-xs font-medium">
                         {app.position}
                       </td>
-                      <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-sm">
-                        {new Date(app.applied_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400 text-xs">
+                        {new Date(app.applied_at || app.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
                       </td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 ${
@@ -452,6 +589,33 @@ export default function ApplicationsPage() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Server-side Pagination */}
+        <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+          <span>
+            Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={pagination.page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              Prev
+            </button>
+            <button
+              type="button"
+              disabled={pagination.page >= pagination.totalPages}
+              onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
+            >
+              Next
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
 

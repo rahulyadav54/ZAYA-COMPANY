@@ -8,13 +8,39 @@ const adminSupabase = createClient(SUPABASE_PROJECT_URL, SUPABASE_SERVICE_ROLE_K
   auth: { persistSession: false }
 });
 
-export async function GET() {
+export async function GET(request: Request) {
+  const start = performance.now();
   try {
-    // 1. Fetch all submissions
-    const { data: rawSubmissions, error: subError } = await adminSupabase
+    const { searchParams } = new URL(request.url);
+    const pageParam = searchParams.get('page');
+    const limitParam = searchParams.get('limit');
+    const search = (searchParams.get('search') || '').trim();
+    const status = (searchParams.get('status') || '').trim();
+
+    let query = adminSupabase
       .from('submissions')
-      .select('*')
+      .select('*', { count: 'exact' })
       .order('submitted_at', { ascending: false });
+
+    if (status && status !== 'all') {
+      query = query.eq('review_status', status);
+    }
+    if (search) {
+      query = query.or(
+        `cert_full_name.ilike.%${search}%,intern_email.ilike.%${search}%,task_title.ilike.%${search}%,certificate_id.ilike.%${search}%`
+      );
+    }
+
+    if (pageParam) {
+      const page = Math.max(1, parseInt(pageParam, 10) || 1);
+      const limit = Math.min(100, Math.max(1, parseInt(limitParam || '20', 10) || 20));
+      const from = (page - 1) * limit;
+      query = query.range(from, from + limit - 1);
+    } else {
+      query = query.limit(200);
+    }
+
+    const { data: rawSubmissions, count, error: subError } = await query;
 
     if (subError) {
       console.error('Error fetching submissions from DB:', subError);
@@ -46,7 +72,26 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({ submissions }, { status: 200 });
+    const queryTimeMs = Math.round(performance.now() - start);
+    if (pageParam) {
+      const page = Math.max(1, parseInt(pageParam, 10) || 1);
+      const limit = Math.min(100, Math.max(1, parseInt(limitParam || '20', 10) || 20));
+      return NextResponse.json(
+        {
+          submissions,
+          pagination: {
+            page,
+            limit,
+            total: count || 0,
+            totalPages: Math.max(1, Math.ceil((count || 0) / limit)),
+          },
+          queryTimeMs,
+        },
+        { status: 200, headers: { 'Server-Timing': `db;dur=${queryTimeMs}` } }
+      );
+    }
+
+    return NextResponse.json({ submissions, queryTimeMs }, { status: 200 });
   } catch (err: any) {
     console.error('Submissions API route error:', err);
     return NextResponse.json({ error: err?.message || 'Server error' }, { status: 500 });

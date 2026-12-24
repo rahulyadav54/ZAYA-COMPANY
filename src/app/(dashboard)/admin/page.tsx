@@ -1,416 +1,592 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import {
   Users,
   FileText,
   Clock,
-  ArrowUpRight,
   TrendingUp,
-  Loader2,
+  TrendingDown,
   RefreshCw,
-  Plus,
-  Briefcase,
-  Download,
-  ExternalLink,
-  ShieldCheck,
+  Mail,
+  AlertCircle,
+  ArrowUpRight,
   CheckCircle2,
-  XCircle,
-  Mail
+  MessageSquare,
+  Briefcase,
+  Activity,
 } from 'lucide-react';
-import Link from 'next/link';
 
-export default function AdminDashboard() {
-  const [stats, setStats] = useState({ totalApps: 0, activeInterns: 0, pendingReviews: 0, totalRevenue: 0 });
-  type ApplicationRecord = {
+interface AdminStatsResponse {
+  success: boolean;
+  queryTimeMs: number;
+  updatedAt: string;
+  kpis: {
+    totalApps: number;
+    pendingApps: number;
+    acceptedApps: number;
+    appsLast7d: number;
+    appsTrendPct: number;
+    totalInterns: number;
+    activeInterns7d: number;
+    pendingReviews: number;
+    approvedSubmissions: number;
+    totalRevenue: number;
+    submissionRevenue: number;
+    placementRevenue: number;
+    totalMessages: number;
+    activeJobs: number;
+  };
+  charts: {
+    daily: { date: string; label: string; applications: number; revenue: number }[];
+  };
+  recentApplications: {
     id: string;
     full_name: string | null;
     email: string;
     position: string;
-    applied_at?: string | null;
-    created_at?: string | null;
     status: string;
-  };
-  type ActiveInternRecord = {
+    created_at?: string | null;
+    applied_at?: string | null;
+  }[];
+  recentActiveInterns: {
     id: string;
     full_name: string | null;
+    email: string;
     position: string | null;
     last_login: string;
     login_count: number | null;
-  };
-  const [recentApps, setRecentApps] = useState<ApplicationRecord[]>([]);
-  const [recentActiveInterns, setRecentActiveInterns] = useState<ActiveInternRecord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  }[];
+  recentMessages: {
+    id: string;
+    name: string;
+    email: string;
+    subject: string;
+    created_at: string;
+  }[];
+  recentSubmissions: {
+    id: string;
+    cert_full_name: string | null;
+    intern_email: string | null;
+    task_title: string | null;
+    review_status: string;
+    payment_status: string;
+    submitted_at: string;
+  }[];
+}
+
+function SkeletonCard() {
+  return (
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 animate-pulse">
+      <div className="h-3 w-24 bg-slate-200 dark:bg-slate-800 rounded mb-3" />
+      <div className="h-7 w-16 bg-slate-200 dark:bg-slate-800 rounded mb-2" />
+      <div className="h-3 w-28 bg-slate-100 dark:bg-slate-800/60 rounded" />
+    </div>
+  );
+}
+
+function WidgetError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/60 dark:bg-red-950/20 p-4 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-2.5 text-xs text-red-700 dark:text-red-300">
+        <AlertCircle className="w-4 h-4 shrink-0" />
+        <span>{message}</span>
+      </div>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-red-200 dark:border-red-800 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 transition-colors"
+      >
+        Retry
+      </button>
+    </div>
+  );
+}
+
+export default function AdminDashboard() {
   const [isSendingEmails, setIsSendingEmails] = useState(false);
+  const [showBulkMailConfirm, setShowBulkMailConfirm] = useState(false);
+  const [mailBanner, setMailBanner] = useState<string | null>(null);
+
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    isFetching,
+    refetch,
+  } = useQuery<AdminStatsResponse>({
+    queryKey: ['admin-stats'],
+    queryFn: async () => {
+      const res = await fetch('/api/admin/stats');
+      const json = (await res.json()) as AdminStatsResponse & { error?: string };
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'Failed to load dashboard stats');
+      }
+      return json;
+    },
+    refetchInterval: 30_000, // Live 30s background polling
+  });
 
   const handleResendNotifications = async () => {
-    if (!confirm('Are you sure you want to send task assignment emails to all interns with pending tasks?')) return;
-    
+    setShowBulkMailConfirm(false);
     setIsSendingEmails(true);
+    setMailBanner(null);
     try {
-      const res = await fetch('/api/admin/tasks/resend-notifications', {
-        method: 'POST'
-      });
+      const res = await fetch('/api/admin/tasks/resend-notifications', { method: 'POST' });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        alert(`Error sending emails: ${json.error || 'Failed to send'}`);
+        setMailBanner(`Error: ${json.error || 'Failed to send task notifications'}`);
       } else {
-        alert(json.message || `Task notification emails sent successfully!`);
+        setMailBanner(json.message || 'Task notification emails sent successfully.');
       }
     } catch (err: unknown) {
-      alert(`Network error: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      setMailBanner(`Network error: ${err instanceof Error ? err.message : 'Unknown error'}`);
     } finally {
       setIsSendingEmails(false);
     }
   };
 
-  const fetchData = async () => {
-    setIsRefreshing(true);
-
-    try {
-      // Run all dashboard queries in parallel for fast load times
-      const [appsApiRes, internsApiRes, paidCountRes, activeInternsRes] = await Promise.all([
-        fetch('/api/admin/applications').then((r) => r.json()).catch(() => null),
-        fetch('/api/admin/interns').then((r) => r.json()).catch(() => null),
-        supabase.from('submissions').select('id', { count: 'exact', head: true }).eq('payment_status', 'paid'),
-        supabase
-          .from('profiles')
-          .select('id, full_name, email, last_login, login_count, position')
-          .eq('role', 'intern')
-          .not('last_login', 'is', null)
-          .order('last_login', { ascending: false })
-          .limit(5),
-      ]);
-
-      let applicationList: ApplicationRecord[] =
-        appsApiRes?.success && Array.isArray(appsApiRes.applications) ? appsApiRes.applications : [];
-
-      if (applicationList.length === 0) {
-        const { data: apps } = await supabase
-          .from('applications')
-          .select('id, full_name, email, position, applied_at, created_at, status')
-          .order('applied_at', { ascending: false })
-          .limit(50);
-        if (apps) applicationList = apps as ApplicationRecord[];
-      }
-
-      let activeInternCount =
-        internsApiRes?.success && Array.isArray(internsApiRes.interns) ? internsApiRes.interns.length : 0;
-
-      if (activeInternCount === 0) {
-        const { count } = await supabase
-          .from('profiles')
-          .select('id', { count: 'exact', head: true })
-          .eq('role', 'intern');
-        activeInternCount = count || 0;
-      }
-
-      const total = applicationList.length;
-      const pending = applicationList.filter((a) => a.status === 'pending').length;
-      const revenue = (paidCountRes.count || 0) * 125;
-
-      setStats({
-        totalApps: total,
-        activeInterns: activeInternCount || 0,
-        pendingReviews: pending,
-        totalRevenue: revenue,
-      });
-      setRecentApps(applicationList.slice(0, 6));
-
-      if (activeInternsRes.data) {
-        setRecentActiveInterns(activeInternsRes.data);
-      }
-    } catch (err) {
-      console.error('Admin dashboard load error:', err);
-    } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
-    }
-  };
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void fetchData();
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const kpis = data?.kpis;
+  const dailyChart = data?.charts?.daily || [];
+  const maxApps = Math.max(1, ...dailyChart.map((d) => d.applications));
+  const maxRev = Math.max(1, ...dailyChart.map((d) => d.revenue));
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Top Banner Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 p-8 rounded-3xl text-white shadow-xl relative overflow-hidden border border-slate-800">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-blue-600/20 via-transparent to-transparent pointer-events-none" />
-        <div className="relative z-10 space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">
-              Enterprise Dashboard
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            ZAYA CODE HUB Command Center
+    <div className="max-w-7xl mx-auto space-y-6">
+      {/* Compact SaaS Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
+            Overview
           </h1>
-          <p className="text-slate-400 text-sm max-w-xl">
-            Real-time candidate pipeline monitoring, active intern tracking, and system performance overview.
-          </p>
+          <div className="flex items-center gap-3 mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <span>
+              {data?.updatedAt
+                ? `Last updated ${new Date(data.updatedAt).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                  })}`
+                : 'Syncing live metrics...'}
+            </span>
+            {typeof data?.queryTimeMs === 'number' && (
+              <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[10px]">
+                {data.queryTimeMs}ms
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="relative z-10 flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={fetchData}
-            disabled={isRefreshing}
-            className="flex items-center gap-2 px-4 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-2xl text-xs font-bold transition-all border border-white/10 active:scale-95 disabled:opacity-50"
+            type="button"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-60"
           >
-            <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span>Refresh Data</span>
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+            Refresh
           </button>
+
           <button
-            onClick={handleResendNotifications}
+            type="button"
+            onClick={() => setShowBulkMailConfirm(true)}
             disabled={isSendingEmails}
-            className="flex items-center gap-2 px-4 py-3 bg-amber-600 hover:bg-amber-500 rounded-2xl text-xs font-bold transition-all shadow-lg active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-60"
           >
-            <Mail className="h-4 w-4" />
-            <span>{isSendingEmails ? 'Sending...' : 'Send Mail'}</span>
+            <Mail className="w-3.5 h-3.5" />
+            {isSendingEmails ? 'Sending...' : 'Notify Pending Tasks'}
           </button>
+
           <Link
             href="/admin/applications"
-            className="flex items-center gap-2 px-5 py-3 bg-blue-600 hover:bg-blue-500 rounded-2xl text-xs font-bold transition-all shadow-lg shadow-blue-600/30 active:scale-95"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
           >
-            <FileText className="h-4 w-4" />
-            <span>Manage All Applications</span>
+            Manage Applications
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
 
-      {/* Overview Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {[
-          { label: 'Total Applications', value: stats.totalApps.toString(), sub: 'Candidate submissions', icon: FileText, color: 'from-blue-600 to-indigo-600', href: '/admin/applications' },
-          { label: 'Registered Interns', value: stats.activeInterns.toString(), sub: 'Active program members', icon: Users, color: 'from-indigo-600 to-purple-600', href: '/admin/interns' },
-          { label: 'Total Revenue', value: `₹${stats.totalRevenue}`, sub: 'Verified payments', icon: TrendingUp, color: 'from-emerald-600 to-teal-600', href: '/admin/submissions' },
-          { label: 'Pending Reviews', value: stats.pendingReviews.toString(), sub: 'Action required', icon: Clock, color: 'from-amber-500 to-orange-600', href: '/admin/applications' },
-        ].map((stat) => (
-          <Link
-            key={stat.label}
-            href={stat.href}
-            className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 group block relative overflow-hidden"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className={`p-3 rounded-2xl bg-gradient-to-tr ${stat.color} text-white shadow-md group-hover:scale-110 transition-transform`}>
-                <stat.icon className="h-6 w-6" />
+      {mailBanner && (
+        <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-4 py-2.5 text-xs text-blue-700 dark:text-blue-300 flex items-center justify-between">
+          <span>{mailBanner}</span>
+          <button type="button" onClick={() => setMailBanner(null)} className="font-semibold hover:underline">
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Error State with Retry */}
+      {isError && (
+        <WidgetError
+          message={error instanceof Error ? error.message : 'Unable to fetch dashboard metrics.'}
+          onRetry={() => void refetch()}
+        />
+      )}
+
+      {/* Compact KPI Cards with Trend vs Last Period */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {isLoading ? (
+          <>
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </>
+        ) : kpis ? (
+          <>
+            <Link
+              href="/admin/applications"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
+            >
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Total Applications</span>
+                <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               </div>
-              <ArrowUpRight className="h-5 w-5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-            </div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{stat.label}</p>
-            <div className="flex items-baseline gap-2 mt-1">
-              <p className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                {isLoading ? <Loader2 className="h-6 w-6 animate-spin mt-2" /> : stat.value}
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+                  {kpis.totalApps}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-0.5 text-[11px] font-medium ${
+                    kpis.appsTrendPct >= 0
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-red-600 dark:text-red-400'
+                  }`}
+                >
+                  {kpis.appsTrendPct >= 0 ? (
+                    <TrendingUp className="w-3 h-3" />
+                  ) : (
+                    <TrendingDown className="w-3 h-3" />
+                  )}
+                  {kpis.appsTrendPct >= 0 ? `+${kpis.appsTrendPct}%` : `${kpis.appsTrendPct}%`} 7d
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] text-slate-500">
+                {kpis.pendingApps} pending · {kpis.acceptedApps} accepted
               </p>
-            </div>
-            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-2">{stat.sub}</p>
-          </Link>
-        ))}
+            </Link>
+
+            <Link
+              href="/admin/interns"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
+            >
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Registered Interns</span>
+                <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+                  {kpis.totalInterns}
+                </span>
+                <span className="text-[11px] font-medium text-slate-500">
+                  {kpis.activeInterns7d} active 7d
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] text-slate-500">Remote program members</p>
+            </Link>
+
+            <Link
+              href="/admin/submissions"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
+            >
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Total Revenue</span>
+                <TrendingUp className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+                  ₹{kpis.totalRevenue.toLocaleString()}
+                </span>
+                <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  Verified
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] text-slate-500">
+                Certs ₹{kpis.submissionRevenue.toLocaleString()} · Prep ₹{kpis.placementRevenue.toLocaleString()}
+              </p>
+            </Link>
+
+            <Link
+              href="/admin/submissions"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
+            >
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Pending Reviews</span>
+                <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+                  {kpis.pendingReviews}
+                </span>
+                <span className="text-[11px] font-medium text-slate-500">
+                  {kpis.approvedSubmissions} approved
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] text-slate-500">Submissions awaiting review</p>
+            </Link>
+          </>
+        ) : null}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Applications List */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col justify-between">
-          <div>
-            <div className="p-6 sm:p-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
-              <div>
-                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                  Recent Job Applications
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-                  Latest candidates applying for engineering & design roles
-                </p>
-              </div>
+      {/* Charts: Applications & Revenue (Last 7 Days) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Applications (7 Days)
+              </h2>
+              <p className="text-xs text-slate-500">Daily candidate intake</p>
+            </div>
+            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+              {kpis ? `${kpis.appsLast7d} total` : '—'}
+            </span>
+          </div>
+          {isLoading ? (
+            <div className="h-36 bg-slate-100 dark:bg-slate-800/60 rounded-lg animate-pulse" />
+          ) : (
+            <div className="h-36 flex items-end gap-2 pt-4">
+              {dailyChart.map((d) => {
+                const heightPct = Math.max(8, Math.round((d.applications / maxApps) * 100));
+                return (
+                  <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                    <span className="text-[10px] font-medium text-slate-500">{d.applications}</span>
+                    <div
+                      className="w-full rounded-t-md bg-blue-600/85 hover:bg-blue-600 transition-all"
+                      style={{ height: `${heightPct}%` }}
+                      title={`${d.date}: ${d.applications} applications`}
+                    />
+                    <span className="text-[10px] text-slate-400">{d.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Revenue (7 Days)
+              </h2>
+              <p className="text-xs text-slate-500">Verified certificate payments</p>
+            </div>
+            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+              ₹{dailyChart.reduce((s, d) => s + d.revenue, 0).toLocaleString()}
+            </span>
+          </div>
+          {isLoading ? (
+            <div className="h-36 bg-slate-100 dark:bg-slate-800/60 rounded-lg animate-pulse" />
+          ) : (
+            <div className="h-36 flex items-end gap-2 pt-4">
+              {dailyChart.map((d) => {
+                const heightPct = Math.max(8, Math.round((d.revenue / maxRev) * 100));
+                return (
+                  <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                    <span className="text-[10px] font-medium text-slate-500">
+                      {d.revenue > 0 ? `₹${d.revenue}` : '0'}
+                    </span>
+                    <div
+                      className="w-full rounded-t-md bg-slate-800 dark:bg-blue-500/80 hover:bg-blue-600 transition-all"
+                      style={{ height: `${heightPct}%` }}
+                      title={`${d.date}: ₹${d.revenue}`}
+                    />
+                    <span className="text-[10px] text-slate-400">{d.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Pending Actions + Recent Applications + Recent Activity */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Pending Actions */}
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-blue-600" />
+            Pending Actions
+          </h2>
+          {isLoading ? (
+            <div className="space-y-2">
+              <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
+              <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
+              <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
+            </div>
+          ) : kpis ? (
+            <div className="space-y-2">
               <Link
                 href="/admin/applications"
-                className="px-4 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl text-xs font-extrabold hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors shrink-0"
+                className="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
               >
-                View All ({stats.totalApps})
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Review Pending Applications
+                </span>
+                <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+                  {kpis.pendingApps}
+                </span>
+              </Link>
+              <Link
+                href="/admin/submissions"
+                className="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+              >
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Approve Project Submissions
+                </span>
+                <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+                  {kpis.pendingReviews}
+                </span>
+              </Link>
+              <Link
+                href="/admin/messages"
+                className="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+              >
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5 text-slate-400" />
+                  Client &amp; Intern Inquiries
+                </span>
+                <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                  {kpis.totalMessages}
+                </span>
+              </Link>
+              <Link
+                href="/admin/careers"
+                className="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+              >
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <Briefcase className="w-3.5 h-3.5 text-slate-400" />
+                  Active Open Roles
+                </span>
+                <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                  {kpis.activeJobs}
+                </span>
               </Link>
             </div>
+          ) : null}
+        </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="bg-slate-50/70 dark:bg-slate-950/50 text-slate-500 dark:text-slate-400 text-[11px] font-extrabold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800">
-                    <th className="px-6 py-4">Applicant</th>
-                    <th className="px-6 py-4">Role</th>
-                    <th className="px-6 py-4">Applied</th>
-                    <th className="px-6 py-4">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-sm font-medium">
-                  {isLoading ? (
-                    <tr>
-                      <td colSpan={4} className="px-6 py-12 text-center text-slate-500">
-                        <Loader2 className="h-7 w-7 animate-spin mx-auto text-blue-600" />
-                        <span className="text-xs font-bold mt-2 block">Loading applications...</span>
-                      </td>
-                    </tr>
-                  ) : recentApps.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="px-6 py-12 text-center text-slate-500">
-                        <FileText className="h-8 w-8 mx-auto text-slate-400 mb-2 opacity-50" />
-                        <p className="font-bold text-sm text-slate-700 dark:text-slate-300">No applications recorded yet</p>
-                        <p className="text-xs text-slate-400 mt-1">Applications submitted on the website will appear here in real time.</p>
-                      </td>
-                    </tr>
-                  ) : (
-                    recentApps.map((app) => {
-                      const initials = app.full_name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'AP';
-                      return (
-                        <tr key={app.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm shrink-0">
-                                {initials}
-                              </div>
-                              <div>
-                                <div className="font-bold text-slate-900 dark:text-white leading-tight">{app.full_name}</div>
-                                <div className="text-xs text-slate-500 font-medium">{app.email}</div>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-6 py-4 text-slate-800 dark:text-slate-200 text-xs font-bold">
-                            <span className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/50 dark:border-slate-700">
-                              {app.position}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 text-xs text-slate-500">
-                            {formatAdminDate(app.applied_at ?? app.created_at)}
-                          </td>
-                          <td className="px-6 py-4">
-                            <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase inline-flex items-center gap-1.5 ${
-                              app.status === 'accepted' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 
-                              app.status === 'rejected' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20' : 
-                              'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-                            }`}>
-                              <span className={`w-1.5 h-1.5 rounded-full ${
-                                app.status === 'accepted' ? 'bg-emerald-500' :
-                                app.status === 'rejected' ? 'bg-rose-500' : 'bg-amber-500'
-                              }`} />
-                              {app.status}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 text-center">
-            <Link href="/admin/applications" className="text-xs font-extrabold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
-              <span>Access Full Applications Database</span>
-              <ArrowUpRight className="h-4 w-4" />
+        {/* Recent Applications */}
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Recent Applications
+            </h2>
+            <Link href="/admin/applications" className="text-xs font-medium text-blue-600 hover:underline">
+              View all
             </Link>
           </div>
+          {isLoading ? (
+            <div className="space-y-2">
+              <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
+              <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
+              <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
+            </div>
+          ) : (data?.recentApplications?.length || 0) === 0 ? (
+            <p className="text-xs text-slate-500 py-8 text-center">No recent applications.</p>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {data!.recentApplications.slice(0, 5).map((app) => (
+                <div key={app.id} className="py-2.5 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium text-slate-900 dark:text-white truncate">
+                      {app.full_name || app.email}
+                    </div>
+                    <div className="text-[11px] text-slate-500 truncate">{app.position}</div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold capitalize bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
+                    {app.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* System Activity & Quick Launch */}
-        <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">Recent Active Members</h3>
-                <p className="text-xs text-slate-500 font-medium">Intern portal login activity</p>
-              </div>
-              <div className="p-2.5 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
+        {/* Recent Activity (Intern Logins & Submissions) */}
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <Activity className="w-4 h-4 text-blue-600" />
+              Recent Activity
+            </h2>
+            <Link href="/admin/interns" className="text-xs font-medium text-blue-600 hover:underline">
+              Interns
+            </Link>
+          </div>
+          {isLoading ? (
+            <div className="space-y-2">
+              <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
+              <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
+              <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
             </div>
-            
-            <div className="space-y-4">
-              {recentActiveInterns.length === 0 ? (
-                <div className="py-8 text-center bg-slate-50 dark:bg-slate-950/50 rounded-2xl border border-slate-100 dark:border-slate-800">
-                  <Users className="h-6 w-6 text-slate-400 mx-auto mb-2 opacity-60" />
-                  <p className="text-xs text-slate-500 font-bold">No active login sessions recorded</p>
-                </div>
-              ) : (
-                recentActiveInterns.map((intern) => (
-                  <div key={intern.id} className="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border border-transparent hover:border-slate-100 dark:hover:border-slate-800">
-                    <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center font-extrabold text-xs shadow-sm">
-                        {intern.full_name?.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="text-xs font-extrabold text-slate-900 dark:text-white">{intern.full_name}</p>
-                        <p className="text-[10px] text-slate-500 font-medium">{intern.position || 'Intern'}</p>
-                      </div>
+          ) : (data?.recentActiveInterns?.length || 0) === 0 ? (
+            <p className="text-xs text-slate-500 py-8 text-center">No recent login activity.</p>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {data!.recentActiveInterns.map((intern) => (
+                <Link
+                  key={intern.id}
+                  href={`/admin/interns/${intern.id}`}
+                  className="py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded px-1 -mx-1 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium text-slate-900 dark:text-white truncate">
+                      {intern.full_name || intern.email}
                     </div>
-                    <div className="text-right">
-                      <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">
-                        {new Date(intern.last_login).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </p>
-                      <p className="text-[9px] font-semibold text-slate-400">
-                        {intern.login_count} logins
-                      </p>
+                    <div className="text-[11px] text-slate-500 truncate">
+                      {intern.position || 'Intern'} · {intern.login_count || 1} logins
                     </div>
                   </div>
-                ))
-              )}
+                  <span className="text-[10px] text-slate-400 shrink-0">
+                    {new Date(intern.last_login).toLocaleDateString()}
+                  </span>
+                </Link>
+              ))}
             </div>
-          </div>
-
-          {/* Quick Launcher Actions */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
-            <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Quick Command Actions</h4>
-            <div className="space-y-3">
-              <Link href="/admin/interns" className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 hover:border-blue-500/50 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all group">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                    <Users className="h-4 w-4" />
-                  </div>
-                  <span className="font-bold text-xs text-slate-800 dark:text-slate-200">Register / Manage Interns</span>
-                </div>
-                <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
-              </Link>
-
-              <Link href="/admin/careers" className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 hover:border-blue-500/50 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all group">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                    <Briefcase className="h-4 w-4" />
-                  </div>
-                  <span className="font-bold text-xs text-slate-800 dark:text-slate-200">Post New Internship Role</span>
-                </div>
-                <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
-              </Link>
-
-              <Link href="/admin/messages" className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 hover:border-blue-500/50 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all group">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                    <FileText className="h-4 w-4" />
-                  </div>
-                  <span className="font-bold text-xs text-slate-800 dark:text-slate-200">Broadcast Announcement</span>
-                </div>
-                <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
-              </Link>
-
-              <Link href="/admin/placement" className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 hover:border-blue-500/50 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all group">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                    <ShieldCheck className="h-4 w-4" />
-                  </div>
-                  <span className="font-bold text-xs text-slate-800 dark:text-slate-200">Manage Placement Portal</span>
-                </div>
-                <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
-              </Link>
-            </div>
-          </div>
+          )}
         </div>
       </div>
+
+      {/* Confirmation Modal Before Bulk Mail */}
+      {showBulkMailConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            onClick={() => setShowBulkMailConfirm(false)}
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
+          />
+          <div className="relative w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl z-10">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+              Send Task Notification Emails?
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+              This will send email reminders to all interns who currently have pending assigned tasks. Please confirm before proceeding.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowBulkMailConfirm(false)}
+                className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleResendNotifications()}
+                className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+              >
+                Confirm &amp; Send
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
-}
-
-function formatAdminDate(value: string | null | undefined) {
-  if (!value) return 'N/A';
-  return new Date(value).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Outfit, Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import QueryProvider from "@/components/providers/QueryProvider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import ClientLayout from "@/components/layout/ClientLayout";
@@ -283,16 +284,18 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full bg-background text-foreground">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-          <MotionConfig reducedMotion="user">
-            <ClientLayout>
-              {children}
-            </ClientLayout>
-          </MotionConfig>
-          <CookieBanner />
-          <Analytics />
-          <SpeedInsights />
-        </ThemeProvider>
+        <QueryProvider>
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+            <MotionConfig reducedMotion="user">
+              <ClientLayout>
+                {children}
+              </ClientLayout>
+            </MotionConfig>
+            <CookieBanner />
+            <Analytics />
+            <SpeedInsights />
+          </ThemeProvider>
+        </QueryProvider>
       </body>
     </html>
   );
