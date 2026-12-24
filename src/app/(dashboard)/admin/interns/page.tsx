@@ -1,15 +1,18 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useQuery, keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabaseClient';
-import { createClient } from '@supabase/supabase-js';
-import { Users, Search, Mail, Loader2, UserX, Plus, Send, X, Trash2, Download, Settings, Edit2 } from 'lucide-react';
+import { Search, Mail, Plus, Send, Trash2, Download, Edit2, ChevronLeft, ChevronRight, AlertCircle, X, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { exportToCsv } from '@/lib/csvExport';
 
 export default function ManageInternsPage() {
-  const [interns, setInterns] = useState<any[]>([]);
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('created_at.desc');
   const [acceptedCandidates, setAcceptedCandidates] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   
   // Modals state
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -61,35 +64,39 @@ export default function ManageInternsPage() {
     return candidate;
   };
 
-  const fetchInterns = async () => {
-    setIsLoading(true);
-    let list: any[] = [];
-    
-    // 1. Try API Endpoint first (bypasses browser RLS)
-    try {
-      const res = await fetch('/api/admin/interns');
+  const {
+    data: internsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ['admin-interns', page, search, sortBy],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: '20',
+        search,
+        sort: sortBy,
+      });
+      const res = await fetch(`/api/admin/interns?${params.toString()}`);
       const json = await res.json();
-      if (json.success && Array.isArray(json.interns) && json.interns.length > 0) {
-        list = json.interns;
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'Failed to load interns');
       }
-    } catch (e) {
-      console.warn('API interns error:', e);
-    }
+      return json as {
+        interns: any[];
+        pagination: { page: number; limit: number; total: number; totalPages: number };
+      };
+    },
+    placeholderData: keepPreviousData,
+  });
 
-    // 2. Client fallback
-    if (list.length === 0) {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('role', 'intern');
+  const interns = internsData?.interns || [];
+  const pagination = internsData?.pagination || { page: 1, limit: 20, total: 0, totalPages: 1 };
 
-      if (!error && data) {
-        list = data;
-      }
-    }
-
-    setInterns(list);
-    setIsLoading(false);
+  const fetchInterns = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['admin-interns'] });
+    await queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
   };
 
   const fetchAcceptedCandidates = async () => {
@@ -104,60 +111,33 @@ export default function ManageInternsPage() {
   };
 
   useEffect(() => {
-    fetchInterns();
-    fetchAcceptedCandidates();
+    void fetchAcceptedCandidates();
   }, []);
 
   const downloadCSV = () => {
     if (interns.length === 0) return;
-
-    // Define headers
-    const headers = ["ID", "Full Name", "Email", "Joined Date"];
-    
-    // Format rows
-    const rows = interns.map(intern => [
-      intern.id,
-      intern.full_name || "N/A",
-      intern.position || "Intern",
-      intern.email,
-      new Date(intern.created_at).toLocaleDateString()
-    ]);
-
-    // Construct CSV content
-    const csvContent = [
-      headers.join(","),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(","))
-    ].join("\n");
-
-    // Create and trigger download
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute("download", `zaya_interns_export_${new Date().toISOString().split('T')[0]}.csv`);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const rows = interns.map((intern) => ({
+      ID: intern.intern_id || intern.id,
+      FullName: intern.full_name || 'N/A',
+      Position: intern.position || 'Intern',
+      Email: intern.email,
+      JoinedDate: intern.joining_date || (intern.created_at ? new Date(intern.created_at).toLocaleDateString() : ''),
+    }));
+    exportToCsv(`zaya_interns_export_${new Date().toISOString().split('T')[0]}.csv`, rows);
   };
 
   const handleDeleteIntern = async (id: string, name: string) => {
-// ... existing handleDeleteIntern ...
-    if (!confirm(`Are you sure you want to PERMANENTLY delete ${name}? This will remove all their tasks, submissions, and profile data everywhere.`)) return;
+    if (!confirm(`Are you sure you want to PERMANENTLY delete ${name}? This will remove all their tasks, submissions, and profile data.`)) return;
 
-    setIsLoading(true);
-    const { error } = await supabase
-      .from('profiles')
-      .delete()
-      .eq('id', id);
+    const res = await fetch(`/api/admin/interns?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const json = await res.json();
 
-    if (error) {
-      alert(`Error deleting intern: ${error.message}`);
+    if (!res.ok || !json.success) {
+      alert(`Error deleting intern: ${json.error || 'Delete failed'}`);
     } else {
-      setInterns(interns.filter(intern => intern.id !== id));
-      alert('Intern deleted successfully from everywhere.');
+      await fetchInterns();
+      alert('Intern deleted successfully.');
     }
-    setIsLoading(false);
   };
 
   const handleCreateIntern = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -414,23 +394,44 @@ export default function ManageInternsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-foreground">Manage Interns</h1>
+    <div className="max-w-7xl mx-auto space-y-6">
+      {/* Compact SaaS Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">Manage Interns</h1>
+          <p className="text-xs text-slate-500 mt-0.5">{pagination.total} registered remote interns</p>
+        </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="relative hidden sm:block mr-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
             <input 
-              type="text" 
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search interns..." 
-              className="pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/50 w-64 text-foreground"
+              className="pl-9 pr-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:border-blue-600 w-48 sm:w-56 text-foreground"
             />
           </div>
+          <select
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value);
+              setPage(1);
+            }}
+            className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-foreground"
+          >
+            <option value="created_at.desc">Newest First</option>
+            <option value="full_name.asc">Name A–Z</option>
+            <option value="last_login.desc">Recently Active</option>
+          </select>
           <button 
             onClick={downloadCSV}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors font-bold text-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors font-medium text-xs"
           >
-            <Download className="h-4 w-4" /> Download CSV
+            <Download className="h-3.5 w-3.5" /> CSV
           </button>
           <button 
             onClick={() => {
@@ -438,16 +439,16 @@ export default function ManageInternsPage() {
               setCustomMailSelectedIntern(null);
               setShowCustomMailModal(true);
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-bold text-sm shadow-md"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors font-medium text-xs"
           >
-            <Mail className="h-4 w-4" /> Custom Mail
+            <Mail className="h-3.5 w-3.5" /> Custom Mail
           </button>
           <button 
             onClick={handleResendNotifications}
             disabled={isSendingEmails}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-colors font-bold text-sm shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors font-medium text-xs disabled:opacity-50"
           >
-            <Mail className="h-4 w-4" /> {isSendingEmails ? 'Sending...' : 'Send Mail'}
+            <Mail className="h-3.5 w-3.5" /> {isSendingEmails ? 'Sending...' : 'Notify Pending'}
           </button>
           <button 
             onClick={() => {
@@ -456,116 +457,171 @@ export default function ManageInternsPage() {
               if (uniqueDomains.length > 0) setSelectedDomain(uniqueDomains[0]);
               setShowTaskModal(true);
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors font-bold text-sm shadow-md"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors font-medium text-xs"
           >
-            <Send className="h-4 w-4" /> Bulk Task
+            <Send className="h-3.5 w-3.5" /> Bulk Task
           </button>
           <button 
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-bold text-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold text-xs"
           >
-            <Plus className="h-4 w-4" /> Add Intern
+            <Plus className="h-3.5 w-3.5" /> Add Intern
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {isLoading ? (
-          <div className="col-span-full py-12 flex justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          </div>
-        ) : interns.length === 0 ? (
-          <div className="col-span-full py-12 text-center text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
-            No active interns found.
-          </div>
-        ) : (
-          interns.map((intern) => (
-            <div key={intern.id} className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col items-center text-center hover:shadow-lg transition-all relative group">
-              {/* Delete Button */}
-              <div className="absolute top-4 right-4 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
-                <button 
-                  onClick={() => {
-                    setEditingIntern(intern);
-                    setShowEditModal(true);
-                  }}
-                  className="p-2 text-slate-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-full transition-all"
-                  title="Edit Profile"
-                >
-                  <Edit2 className="h-4 w-4" />
-                </button>
-                <button 
-                  onClick={() => handleDeleteIntern(intern.id, intern.full_name)}
-                  className="p-2 text-slate-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-all"
-                  title="Delete Intern Permanently"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
+      {isError && (
+        <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/30 px-4 py-3 flex items-center justify-between text-xs text-red-700 dark:text-red-300">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4" />
+            Failed to load interns.
+          </span>
+          <button type="button" onClick={() => void refetch()} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
+      )}
 
-              <h3 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">{intern.full_name || 'Unknown User'}</h3>
-              <div className="mt-1 mb-4 flex flex-col items-center gap-1.5">
-                <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] shadow-sm border ${
-                  intern.position?.toLowerCase().includes('android') ? 'bg-green-100 text-green-600 border-green-200 dark:bg-green-900/30 dark:border-green-800' :
-                  intern.position?.toLowerCase().includes('full stack') || intern.position?.toLowerCase().includes('web') ? 'bg-blue-100 text-blue-600 border-blue-200 dark:bg-blue-900/30 dark:border-blue-800' :
-                  intern.position?.toLowerCase().includes('ui') || intern.position?.toLowerCase().includes('ux') || intern.position?.toLowerCase().includes('design') ? 'bg-purple-100 text-purple-600 border-purple-200 dark:bg-purple-900/30 dark:border-purple-800' :
-                  intern.position?.toLowerCase().includes('python') ? 'bg-yellow-100 text-yellow-700 border-yellow-200 dark:bg-yellow-900/30 dark:border-yellow-800' :
-                  intern.position?.toLowerCase().includes('graphic') ? 'bg-pink-100 text-pink-600 border-pink-200 dark:bg-pink-900/30 dark:border-pink-800' :
-                  intern.position?.toLowerCase().includes('marketing') ? 'bg-orange-100 text-orange-600 border-orange-200 dark:bg-orange-900/30 dark:border-orange-800' :
-                  'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:border-slate-700'
-                }`}>
-                  {intern.position || 'Intern'}
-                </span>
-                <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em]">Active Intern</span>
-                <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 w-full space-y-1">
-                  <div className="flex justify-between items-center px-2">
-                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Last Seen</span>
-                    <span className="text-[9px] font-bold text-slate-900 dark:text-white">
-                      {intern.last_login ? new Date(intern.last_login).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'Never'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center px-2">
-                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Total Visits</span>
-                    <span className="text-[9px] font-black text-blue-600 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-full">
-                      {intern.login_count || 0}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <p className="text-sm text-slate-500 mb-4 flex items-center gap-2">
-                <Mail className="h-4 w-4" /> {intern.email}
-              </p>
-              <div className="w-full flex gap-2 mt-auto">
-                <Link 
-                  href={`/admin/interns/${encodeURIComponent(intern.id || intern.intern_id || intern.email)}`}
-                  className="flex-1 py-2 flex items-center justify-center bg-slate-50 dark:bg-slate-800 text-foreground rounded-xl text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-                >
-                  View Profile
-                </Link>
-                <button 
-                  onClick={() => {
-                    setSelectedInternId(intern.id);
-                    setTaskTargetMode('individual');
-                    setShowTaskModal(true);
-                  }}
-                  className="flex-1 py-2 flex items-center justify-center gap-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-xl text-sm font-bold hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors"
-                >
-                  <Send className="h-4 w-4" /> Task
-                </button>
-                <button 
-                  onClick={() => {
-                    setCustomMailTargetMode('single');
-                    setCustomMailSelectedIntern(intern);
-                    setShowCustomMailModal(true);
-                  }}
-                  className="px-3 py-2 flex items-center justify-center bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 rounded-xl text-sm font-bold hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors"
-                  title="Send Custom Email"
-                >
-                  <Mail className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          ))
-        )}
+      {/* Clean SaaS Table */}
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="bg-slate-50 dark:bg-slate-950/50 text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                <th className="px-4 py-3">Intern</th>
+                <th className="px-4 py-3">Domain / Role</th>
+                <th className="px-4 py-3">Last Seen</th>
+                <th className="px-4 py-3">Visits</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {isLoading ? (
+                Array.from({ length: 6 }).map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td colSpan={5} className="px-4 py-3">
+                      <div className="h-8 bg-slate-100 dark:bg-slate-800 rounded" />
+                    </td>
+                  </tr>
+                ))
+              ) : interns.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-12 text-center text-xs text-slate-500">
+                    No active interns found.
+                  </td>
+                </tr>
+              ) : (
+                interns.map((intern) => (
+                  <tr key={intern.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-semibold shrink-0">
+                          {(intern.full_name || intern.email || 'I').charAt(0).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-semibold text-sm text-slate-900 dark:text-white truncate">
+                            {intern.full_name || 'Unknown User'}
+                          </div>
+                          <div className="text-xs text-slate-500 truncate">{intern.email}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium">
+                        {intern.position || 'Intern'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500">
+                      {intern.last_login
+                        ? new Date(intern.last_login).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
+                        : 'Never'}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+                        {intern.login_count || 0}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Link
+                          href={`/admin/interns/${encodeURIComponent(intern.id || intern.intern_id || intern.email)}`}
+                          className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        >
+                          Profile
+                        </Link>
+                        <button
+                          onClick={() => {
+                            setSelectedInternId(intern.id);
+                            setTaskTargetMode('individual');
+                            setShowTaskModal(true);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/40"
+                        >
+                          Task
+                        </button>
+                        <button
+                          onClick={() => {
+                            setCustomMailTargetMode('single');
+                            setCustomMailSelectedIntern(intern);
+                            setShowCustomMailModal(true);
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                          title="Send Custom Email"
+                        >
+                          <Mail className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            setEditingIntern(intern);
+                            setShowEditModal(true);
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                          title="Edit Profile"
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteIntern(intern.id, intern.full_name)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                          title="Delete Intern Permanently"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Server-side Pagination */}
+        <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+          <span>
+            Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={pagination.page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              Prev
+            </button>
+            <button
+              type="button"
+              disabled={pagination.page >= pagination.totalPages}
+              onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
+            >
+              Next
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Create Intern Modal */}
