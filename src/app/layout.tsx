@@ -7,6 +7,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import ClientLayout from "@/components/layout/ClientLayout";
 import CookieBanner from "@/components/layout/CookieBanner";
+import Preloader from "@/components/layout/Preloader";
 import Script from "next/script";
 import { MotionConfig } from "framer-motion";
 
@@ -284,6 +285,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full bg-background text-foreground">
+        <Preloader />
         <QueryProvider>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
             <MotionConfig reducedMotion="user">

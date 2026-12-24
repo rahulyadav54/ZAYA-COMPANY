@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import AiZayaMobileMockup from '@/components/common/AiZayaMobileMockup';
+import ZayaPopupLoader from '@/components/home/ZayaPopupLoader';
 
 const products = [
   {
@@ -159,6 +160,7 @@ const magazineHighlights = [
 export default function Home() {
   return (
     <div className="bg-background text-foreground">
+      <ZayaPopupLoader />
       {/* 1. HERO */}
       <Hero />
 

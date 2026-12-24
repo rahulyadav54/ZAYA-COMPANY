@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { ArrowUp } from 'lucide-react';
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import AiZayaLaunchModal from "@/components/layout/AiZayaLaunchModal";
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -33,7 +32,6 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   return (
     <div className="min-h-full flex flex-col bg-background text-foreground">
       <Header />
-      <AiZayaLaunchModal />
       <main className="flex-grow">
         {children}
       </main>
