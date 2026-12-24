@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Download, X, Smartphone, ArrowRight, Zap } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import AiZayaMobileMockup from '@/components/common/AiZayaMobileMockup';
 
 export default function AiZayaLaunchModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -83,15 +83,9 @@ export default function AiZayaLaunchModal() {
             We are excited to launch <strong>AI ZAYA</strong> on the Google Play Store! Your personal AI assistant for coding, instant queries, and smart daily automation.
           </p>
 
-          {/* App Preview Image Box */}
-          <div className="relative rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden mb-6 p-2 group shadow-inner">
-            <Image
-              src="/images/ai-zaya-app.png"
-              alt="AI ZAYA App Preview"
-              width={480}
-              height={300}
-              className="rounded-xl w-full h-44 sm:h-48 object-cover group-hover:scale-[1.02] transition-transform duration-300"
-            />
+          {/* App Preview -> Original Mobile UI Mockup */}
+          <div className="relative rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden mb-6 py-4 px-2 shadow-inner">
+            <AiZayaMobileMockup compact />
           </div>
 
           {/* Feature Highlights */}

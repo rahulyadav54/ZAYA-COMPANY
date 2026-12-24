@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import AiZayaMobileMockup from '@/components/common/AiZayaMobileMockup';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Bot, 
@@ -241,20 +242,33 @@ export default function PortfolioPage() {
             >
               <div>
                 {/* Visual Preview */}
-                <div className="relative h-60 w-full bg-slate-100 dark:bg-slate-950 overflow-hidden">
-                  <Image
-                    src={prod.image}
-                    alt={`${prod.name} Developed by ZAYA CODE HUB`}
-                    fill
-                    unoptimized
-                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute top-3 right-3 z-10">
-                    <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-100 border border-white/10">
-                      {prod.status}
-                    </span>
+                {prod.id === 'ai-zaya' ? (
+                  <div className="relative h-72 w-full bg-gradient-to-br from-slate-900 via-slate-800 to-red-950/60 overflow-hidden flex items-center justify-center p-3">
+                    <div className="scale-[0.62] origin-center">
+                      <AiZayaMobileMockup compact />
+                    </div>
+                    <div className="absolute top-3 right-3 z-10">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-100 border border-white/10">
+                        {prod.status}
+                      </span>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="relative h-60 w-full bg-slate-100 dark:bg-slate-950 overflow-hidden">
+                    <Image
+                      src={prod.image}
+                      alt={`${prod.name} Developed by ZAYA CODE HUB`}
+                      fill
+                      unoptimized
+                      className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute top-3 right-3 z-10">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-100 border border-white/10">
+                        {prod.status}
+                      </span>
+                    </div>
+                  </div>
+                )}
 
                 {/* Card Content */}
                 <div className="p-6 sm:p-8 space-y-4">
@@ -358,15 +372,21 @@ export default function PortfolioPage() {
               {/* Modal Scrollable Body */}
               <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1">
                 {/* Visual Image */}
-                <div className="relative h-80 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 p-3 flex items-center justify-center">
-                  <Image
-                    src={selectedProduct.image}
-                    alt={selectedProduct.name}
-                    fill
-                    unoptimized
-                    className="object-contain p-2"
-                  />
-                </div>
+                {selectedProduct.id === 'ai-zaya' ? (
+                  <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-900 via-slate-800 to-red-950/60 p-6 flex items-center justify-center">
+                    <AiZayaMobileMockup />
+                  </div>
+                ) : (
+                  <div className="relative h-80 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 p-3 flex items-center justify-center">
+                    <Image
+                      src={selectedProduct.image}
+                      alt={selectedProduct.name}
+                      fill
+                      unoptimized
+                      className="object-contain p-2"
+                    />
+                  </div>
+                )}
 
                 {/* Description */}
                 <div>

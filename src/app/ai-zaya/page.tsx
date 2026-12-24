@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import AiZayaMobileMockup from '@/components/common/AiZayaMobileMockup';
 import { 
   Sparkles, 
   Download, 
@@ -256,18 +257,11 @@ export default function AiZayaPage() {
             </div>
           </div>
 
-          {/* App Preview Image */}
+          {/* App Preview Image -> Original Mobile UI Mockup */}
           <div className="flex-1 w-full max-w-md lg:max-w-xl relative flex justify-center">
-            <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/20 to-purple-600/20 blur-2xl rounded-full transform scale-90" />
-            <div className="relative rounded-lg p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
-              <Image
-                src="/images/ai-zaya-app.png"
-                alt="AI ZAYA Mobile Application Developed by ZAYA CODE HUB"
-                width={600}
-                height={600}
-                className="rounded-lg object-cover shadow-sm w-full h-auto"
-                priority
-              />
+            <div className="absolute inset-0 bg-gradient-to-tr from-red-600/20 to-orange-500/20 blur-2xl rounded-full transform scale-90" />
+            <div className="relative z-10 py-2">
+              <AiZayaMobileMockup />
             </div>
           </div>
 

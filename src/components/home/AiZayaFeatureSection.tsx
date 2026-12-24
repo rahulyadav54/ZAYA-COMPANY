@@ -1,6 +1,6 @@
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import AiZayaMobileMockup from '@/components/common/AiZayaMobileMockup';
 import { Sparkles, Download, ArrowRight, Zap, Bot, Star, Smartphone } from 'lucide-react';
 
 export default function AiZayaFeatureSection() {
@@ -14,31 +14,10 @@ export default function AiZayaFeatureSection() {
         <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
           
           {/* Visual Product Mockup */}
-          <div className="flex-1 w-full max-w-md lg:max-w-lg relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl blur opacity-20 dark:opacity-30 group-hover:opacity-60 transition duration-500" />
-            <div className="relative rounded-2xl bg-white dark:bg-slate-900 p-2 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
-              <Image
-                src="/images/ai-zaya-app.png"
-                alt="AI ZAYA Mobile App Showcase"
-                width={550}
-                height={550}
-                className="rounded-xl w-full h-auto object-cover transform group-hover:scale-[1.02] transition-transform duration-500"
-              />
-              <div className="absolute bottom-4 left-4 right-4 bg-white/90 dark:bg-slate-950/80 backdrop-blur-md p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between shadow-md">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-blue-600/20 text-blue-600 dark:text-blue-400">
-                    <Smartphone className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white">AI ZAYA Android App</div>
-                    <div className="text-xs text-slate-600 dark:text-slate-400">Version 1.0.4 • Free Install</div>
-                  </div>
-                </div>
-                <span className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-full border border-amber-400/20">
-                  <Star className="h-3.5 w-3.5 fill-amber-400" />
-                  4.9
-                </span>
-              </div>
+          <div className="flex-1 w-full max-w-md lg:max-w-lg relative group flex justify-center">
+            <div className="absolute -inset-1 bg-gradient-to-r from-red-600 to-orange-500 rounded-3xl blur opacity-20 dark:opacity-30 group-hover:opacity-50 transition duration-500" />
+            <div className="relative z-10 py-2">
+              <AiZayaMobileMockup />
             </div>
           </div>
 
