@@ -1,155 +1,86 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
-import { 
-  User, Mail, Calendar, CheckCircle2, Clock, AlertCircle, 
-  TrendingUp, FileText, Loader2, ArrowLeft 
+import {
+  User, Mail, Calendar, CheckCircle2, Clock, AlertCircle,
+  TrendingUp, FileText, ArrowLeft, RefreshCw,
 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function InternProfilePage() {
   const { id } = useParams();
-  const [intern, setIntern] = useState<any>(null);
-  const [tasks, setTasks] = useState<any[]>([]);
-  const [submissions, setSubmissions] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const targetId = decodeURIComponent(Array.isArray(id) ? id[0] : id || '').trim();
 
-  useEffect(() => {
-    async function fetchInternData() {
-      if (!id) return;
-      setIsLoading(true);
-      
-      const targetId = decodeURIComponent(Array.isArray(id) ? id[0] : id).trim();
-      let foundIntern: any = null;
-
-      // 1. Try fetching from /api/admin/interns first (same source as Manage Interns list)
-      try {
-        const res = await fetch('/api/admin/interns');
-        const json = await res.json();
-        if (json.success && Array.isArray(json.interns)) {
-          const match = json.interns.find((i: any) => 
-            (i.id && String(i.id).toLowerCase() === targetId.toLowerCase()) ||
-            (i.intern_id && String(i.intern_id).toLowerCase() === targetId.toLowerCase()) ||
-            (i.email && i.email.toLowerCase() === targetId.toLowerCase()) ||
-            (i.personal_email && i.personal_email.toLowerCase() === targetId.toLowerCase())
-          );
-          if (match) {
-            foundIntern = {
-              id: match.id || match.intern_id,
-              full_name: match.full_name,
-              email: match.email,
-              personal_email: match.personal_email,
-              position: match.position || 'Web Designer Intern',
-              created_at: match.joining_date || match.created_at || new Date().toISOString(),
-              intern_id: match.intern_id
-            };
-          }
-        }
-      } catch (e) {
-        console.warn('API fetch intern profile notice:', e);
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+    queryKey: ['admin-intern-profile', targetId],
+    enabled: Boolean(targetId),
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/interns/${encodeURIComponent(targetId)}`);
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'Intern not found');
       }
+      return json as {
+        intern: any;
+        tasks: any[];
+        submissions: any[];
+        queryTimeMs?: number;
+      };
+    },
+  });
 
-      // 2. Fetch profile by exact UUID id or intern_id/email
-      if (!foundIntern) {
-        try {
-          const { data: profById } = await supabase
-            .from('profiles')
-            .select('*')
-            .or(`id.eq.${targetId},intern_id.ilike.${targetId},email.ilike.${targetId}`)
-            .maybeSingle();
-          if (profById) foundIntern = profById;
-        } catch (e) {
-          console.warn('Profile fetch error:', e);
-        }
-      }
-
-      // 3. Fetch from applications table if not in profiles
-      if (!foundIntern) {
-        try {
-          const { data: appData } = await supabase
-            .from('applications')
-            .select('*')
-            .or(`id.eq.${targetId},intern_id.ilike.${targetId},email.ilike.${targetId}`)
-            .maybeSingle();
-          if (appData) {
-            foundIntern = {
-              id: appData.id || appData.intern_id,
-              full_name: appData.full_name,
-              email: appData.email,
-              position: appData.position || 'Web Designer Intern',
-              created_at: appData.created_at || appData.applied_at || new Date().toISOString(),
-              intern_id: appData.intern_id
-            };
-          }
-        } catch (e) {
-          console.warn('Applications fetch error:', e);
-        }
-      }
-
-      setIntern(foundIntern);
-
-      if (foundIntern) {
-        const queryId = foundIntern.id || foundIntern.intern_id || targetId;
-
-        // Fetch tasks
-        try {
-          const internEmail = (foundIntern.email || foundIntern.personal_email || '').toLowerCase().trim();
-          const orParts = [`intern_id.eq.${queryId}`];
-          if (internEmail) orParts.push(`intern_email.eq.${internEmail}`);
-
-          const { data: taskData } = await supabase
-            .from('tasks')
-            .select('*')
-            .or(orParts.join(','))
-            .order('created_at', { ascending: false });
-          if (taskData) setTasks(taskData);
-        } catch (e) {
-          console.warn('Task fetch error:', e);
-        }
-
-        // Fetch submissions
-        try {
-          const { data: subData } = await supabase
-            .from('submissions')
-            .select('*')
-            .or(`intern_id.eq.${queryId},intern_id.eq.${foundIntern.email || ''}`)
-            .order('submitted_at', { ascending: false });
-          if (subData) setSubmissions(subData);
-        } catch (e) {
-          console.warn('Submissions fetch error:', e);
-        }
-      }
-
-      setIsLoading(false);
-    }
-    
-    fetchInternData();
-  }, [id]);
+  const intern = data?.intern || null;
+  const tasks = data?.tasks || [];
+  const submissions = data?.submissions || [];
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 gap-4">
-        <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
-        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Loading Intern Profile...</p>
+      <div className="max-w-5xl mx-auto space-y-6 animate-pulse">
+        <div className="h-6 w-40 bg-slate-200 dark:bg-slate-800 rounded" />
+        <div className="h-28 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6" />
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div className="h-24 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800" />
+          <div className="h-24 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800" />
+          <div className="h-24 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800" />
+          <div className="h-24 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800" />
+        </div>
+        <div className="h-64 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800" />
       </div>
     );
   }
 
-  if (!intern) {
+  if (isError || !intern) {
     return (
-      <div className="max-w-md mx-auto text-center py-20 space-y-6">
-        <div className="p-6 bg-slate-100 dark:bg-slate-800 rounded-full w-fit mx-auto opacity-50">
-          <User className="h-12 w-12 text-slate-400" />
+      <div className="max-w-md mx-auto text-center py-16 space-y-4">
+        <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-full w-fit mx-auto">
+          <User className="h-8 w-8 text-slate-400" />
         </div>
-        <div className="space-y-2">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white uppercase">Intern Not Found</h2>
-          <p className="text-sm text-slate-500 font-medium">No record matching this ID was found in profiles or applications.</p>
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            {isError ? 'Failed to Load Intern Profile' : 'Intern Not Found'}
+          </h2>
+          <p className="text-xs text-slate-500">
+            {error instanceof Error ? error.message : 'No record matching this ID was found in profiles or applications.'}
+          </p>
         </div>
-        <Link href="/admin/interns" className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-widest rounded-2xl transition-all shadow-lg">
-          <ArrowLeft className="h-4 w-4" /> Return to Interns List
-        </Link>
+        <div className="flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+            Retry
+          </button>
+          <Link
+            href="/admin/interns"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Return to Interns
+          </Link>
+        </div>
       </div>
     );
   }
