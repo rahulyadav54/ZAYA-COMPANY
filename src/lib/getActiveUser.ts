@@ -2,10 +2,14 @@ import { supabase } from '@/lib/supabaseClient';
 
 export async function getActiveUser() {
   try {
+    // Fast local session check first (avoids redundant network roundtrips on every navigation)
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) return session.user;
+
     const { data: { user } } = await supabase.auth.getUser();
     if (user) return user;
   } catch (e) {
-    console.warn('supabase.auth.getUser notice:', e);
+    console.warn('supabase.auth check notice:', e);
   }
 
   if (typeof window !== 'undefined') {

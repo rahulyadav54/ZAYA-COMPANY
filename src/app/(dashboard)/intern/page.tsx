@@ -38,124 +38,91 @@ export default function InternDashboard() {
           return;
         }
 
-        // Fetch Profile
-        try {
-          let p: any = null;
-          const { data: profById } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
-          p = profById;
+        const userEmailLower = (user.email || '').toLowerCase().trim();
+        const orParts = [`intern_id.eq.${user.id}`];
+        if (userEmailLower) {
+          orParts.push(`intern_email.eq.${userEmailLower}`);
+        }
 
-          if (!p && user.email) {
-            const { data: profByEmail } = await supabase.from('profiles').select('*').eq('email', user.email).maybeSingle();
-            p = profByEmail;
-          }
+        // Parallelize profile, submissions, and tasks queries
+        const [profByIdRes, s1Res, tRes] = await Promise.all([
+          supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+          supabase.from('submissions').select('*, tasks(title, duration_months)').eq('intern_id', user.id),
+          supabase.from('tasks').select('*').or(orParts.join(',')).order('created_at', { ascending: false }),
+        ]);
 
-          if (p) {
-            setProfile(p);
-            
-            // If profile position is generic or missing, fetch from applications
-            if (!p.position || p.position === 'Intern') {
-              const { data: appData } = await supabase
-                .from('applications')
-                .select('position')
-                .eq('email', p.email)
-                .eq('status', 'accepted')
-                .maybeSingle();
-              if (appData) setApplication(appData);
-            }
-          } else if (user.email) {
-            // Synthesize profile from accepted application if profile row missing
+        let p: any = profByIdRes.data;
+        if (!p && user.email) {
+          const { data: profByEmail } = await supabase.from('profiles').select('*').eq('email', user.email).maybeSingle();
+          p = profByEmail;
+        }
+
+        if (p) {
+          setProfile(p);
+          if (!p.position || p.position === 'Intern') {
             const { data: appData } = await supabase
               .from('applications')
-              .select('*')
-              .eq('email', user.email)
+              .select('position')
+              .eq('email', p.email)
+              .eq('status', 'accepted')
               .maybeSingle();
-
-            if (appData) {
-              const synthProf = {
-                full_name: appData.full_name,
-                email: appData.email,
-                position: appData.position,
-                joining_date: appData.created_at ? new Date(appData.created_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-                intern_id: `ZCH-2026-${Math.floor(1000 + Math.random() * 9000)}`
-              };
-              setProfile(synthProf);
-              setApplication(appData);
-            }
+            if (appData) setApplication(appData);
           }
-        } catch (e) { console.error("Profile load failed", e); }
+        } else if (user.email) {
+          const { data: appData } = await supabase
+            .from('applications')
+            .select('*')
+            .eq('email', user.email)
+            .maybeSingle();
 
-        // Fetch Submissions — try by intern_id first, then fallback to email match
-        let allSubmissions: any[] = [];
-        try {
-          const { data: s1 } = await supabase
+          if (appData) {
+            const synthProf = {
+              full_name: appData.full_name,
+              email: appData.email,
+              position: appData.position,
+              joining_date: appData.created_at
+                ? new Date(appData.created_at).toISOString().split('T')[0]
+                : new Date().toISOString().split('T')[0],
+              intern_id: `ZCH-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+            };
+            setProfile(synthProf);
+            setApplication(appData);
+          }
+        }
+
+        // Submissions: use direct match or scoped task_id filter (never full-table scan)
+        let allSubmissions: any[] = s1Res.data || [];
+        const userTasks = tRes.data || [];
+        if (allSubmissions.length === 0 && userTasks.length > 0) {
+          const taskIds = userTasks.map((t: any) => t.id);
+          const { data: sByTask } = await supabase
             .from('submissions')
             .select('*, tasks(title, duration_months)')
-            .eq('intern_id', user.id);
-          if (s1 && s1.length > 0) {
-            allSubmissions = s1;
-          } else if (user.email) {
-            // Fallback: look up by email in tasks assigned to this intern
-            const { data: s2 } = await supabase
-              .from('submissions')
-              .select('*, tasks(title, duration_months)')
-              .order('submitted_at', { ascending: false });
-            if (s2) {
-              // Filter to submissions whose task is assigned to this user's email
-              const userEmailLower = user.email.toLowerCase().trim();
-              const { data: userTasks } = await supabase
-                .from('tasks')
-                .select('id')
-                .or(`intern_email.eq.${userEmailLower},intern_id.eq.${user.id}`);
-              const userTaskIds = new Set((userTasks || []).map((t: any) => t.id));
-              allSubmissions = s2.filter((s: any) => userTaskIds.has(s.task_id));
+            .in('task_id', taskIds)
+            .order('submitted_at', { ascending: false });
+          if (sByTask) allSubmissions = sByTask;
+        }
+
+        if (userTasks.length > 0) {
+          const updatedTasks = userTasks.map((task: any) => {
+            const sub = allSubmissions
+              .filter((s) => s.task_id === task.id)
+              .sort((a, b) => {
+                if (a.review_status === 'approved') return -1;
+                if (b.review_status === 'approved') return 1;
+                return 0;
+              })[0];
+
+            if (sub) {
+              if (sub.review_status === 'approved') return { ...task, status: 'completed', submission: sub };
+              if (sub.review_status === 'rejected') return { ...task, status: 'rejected', submission: sub };
+              return { ...task, status: 'in review', submission: sub };
             }
-          }
-        } catch (e) { console.error("Submissions load failed", e); }
-
-        // Fetch Tasks — match by intern_id (auth UUID) OR intern_email (bulk assignment)
-        try {
-           const userEmail = user.email || profile?.email || '';
-           const profileEmail = profile?.email || '';
-           
-           // Build OR filter for all possible email matches
-           const emailFilters = [userEmail, profileEmail].filter(e => e && e.trim());
-           const uniqueEmails = [...new Set(emailFilters.map(e => e.toLowerCase().trim()))];
-           
-           let orParts = [`intern_id.eq.${user.id}`];
-           for (const em of uniqueEmails) {
-             orParts.push(`intern_email.eq.${em}`);
-           }
-
-           const { data: t } = await supabase
-             .from('tasks')
-             .select('*')
-             .or(orParts.join(','))
-             .order('created_at', { ascending: false });
-
-           if (t) {
-             const updatedTasks = t.map(task => {
-                // Prioritize approved submissions if multiple exist
-                const sub = allSubmissions
-                  .filter(s => s.task_id === task.id)
-                  .sort((a, b) => {
-                    if (a.review_status === 'approved') return -1;
-                    if (b.review_status === 'approved') return 1;
-                    return 0;
-                  })[0];
-
-                if (sub) {
-                   if (sub.review_status === 'approved') return { ...task, status: 'completed', submission: sub };
-                   if (sub.review_status === 'rejected') return { ...task, status: 'rejected', submission: sub };
-                   // Any other review_status (pending, reviewed, revision) = submitted / in review
-                   return { ...task, status: 'in review', submission: sub };
-                }
-                // Also check task's own status field (set to 'submitted' on form submit)
-                if (task.status === 'submitted') return { ...task, status: 'in review' };
-                return task;
-             });
-             setTasks(updatedTasks);
-           }
-        } catch (e) { console.error("Tasks load failed"); }
+            if (task.status === 'submitted') return { ...task, status: 'in review' };
+            return task;
+          });
+          setTasks(updatedTasks);
+        }
 
         // Filter approved submissions into certificates
         const approvedSubmissions = allSubmissions.filter(s => s.review_status === 'approved');

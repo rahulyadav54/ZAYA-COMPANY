@@ -144,9 +144,11 @@ export default function Footer() {
                 <div className="flex items-start space-x-3 text-sm text-slate-400">
                   <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
                   <span>
-                    <strong className="text-slate-200">Headquarters:</strong> Bengaluru, Karnataka, India
+                    <strong className="text-slate-200">100% Remote-First Company</strong>
                     <br />
-                    <strong className="text-slate-200">Nepal office:</strong> Lalitpur, Nepal
+                    <span className="text-xs text-slate-400">
+                      Distributed teams in Bengaluru, India &amp; Lalitpur, Nepal (No physical walk-in office)
+                    </span>
                   </span>
                 </div>
                 <div className="flex items-center space-x-3 text-sm text-slate-400">

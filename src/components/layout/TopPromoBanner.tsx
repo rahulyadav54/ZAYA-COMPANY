@@ -35,10 +35,10 @@ export default function TopPromoBanner() {
           </div>
 
           <div className="hidden sm:flex items-center gap-4 text-slate-400 text-xs">
-            <span>Bengaluru HQ · Lalitpur Office</span>
+            <span>100% Remote-First · India &amp; Nepal Teams</span>
             <span>|</span>
             <Link href="/careers" className="text-red-400 hover:text-red-300 font-medium transition-colors">
-              Internships Open →
+              Remote Internships Open →
             </Link>
           </div>
         </div>

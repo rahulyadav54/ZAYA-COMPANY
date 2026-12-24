@@ -575,12 +575,12 @@ export default function Home() {
                 <MapPin className="w-7 h-7 text-cyan-600 dark:text-cyan-400" />
               </div>
               <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white mb-2">
-                Office Locations
+                100% Remote Operations
               </h3>
               <p className="text-slate-600 dark:text-slate-300 text-sm">
-                <strong>HQ:</strong> Bengaluru, Karnataka, India
+                Distributed teams in <strong>Bengaluru, India</strong> &amp; <strong>Lalitpur, Nepal</strong>
                 <br />
-                <strong>Nepal:</strong> Lalitpur, Nepal
+                <span className="text-xs text-slate-500 dark:text-slate-400">Online-first delivery · No physical walk-in office</span>
               </p>
               <Link href="/contact" className="text-blue-600 dark:text-blue-400 text-sm font-medium mt-2 inline-block">
                 Contact &amp; Map →

@@ -4,70 +4,75 @@ import React, { useState, useEffect, Suspense } from 'react';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Code2, Lock, Mail, Loader2, ArrowRight, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import type { User } from '@supabase/supabase-js';
+import { Code2, Lock, Mail, Loader2, ArrowRight, ArrowLeft, AlertCircle, CheckCircle2, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabaseClient';
 import Logo from '@/components/common/Logo';
 
 function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const errorParam = searchParams.get('error');
+  const initialError =
+    errorParam === 'session_switched'
+      ? 'Your session was switched in another tab. Please sign in again.'
+      : errorParam === 'unauthorized_role'
+      ? 'You do not have permission to access that portal.'
+      : null;
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [success, setSuccess] = useState<string | null>(null);
-  const router = useRouter();
-  const searchParams = useSearchParams();
 
-  // Auto-redirect if already logged in
+  // Auto-redirect if already logged in (fast local session check)
   useEffect(() => {
-    const errorType = searchParams.get('error');
-    if (errorType === 'session_switched') {
-      setError('Your session was switched in another tab. Please sign in again.');
-    } else if (errorType === 'unauthorized_role') {
-      setError('You do not have permission to access that portal.');
-    }
+    if (errorParam) return;
+    let mounted = true;
 
     const checkUser = async () => {
-      if (errorType) return;
-
       const { getActiveUser } = await import('@/lib/getActiveUser');
       const activeUser = await getActiveUser();
+      if (!mounted || !activeUser) return;
 
-      if (activeUser) {
-        const activeEmail = (activeUser.email || '').toLowerCase().trim();
-        let userRole = (activeEmail.includes('admin') || activeEmail === 'zayacodehub@gmail.com') ? 'admin' : 'intern';
+      const activeEmail = (activeUser.email || '').toLowerCase().trim();
+      let userRole = (activeEmail.includes('admin') || activeEmail === 'zayacodehub@gmail.com') ? 'admin' : 'intern';
 
-        try {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', activeUser.id)
-            .maybeSingle();
+      try {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', activeUser.id)
+          .maybeSingle();
 
-          if (profile?.role) {
-            userRole = profile.role;
-          }
-        } catch (e) {
-          console.warn('Auto-redirect role notice:', e);
+        if (profile?.role) {
+          userRole = profile.role;
         }
-
-        let targetPath = userRole === 'admin' ? '/admin' : '/intern';
-        const nextPath = searchParams.get('next');
-        if (nextPath) {
-          if (userRole === 'admin' && nextPath.startsWith('/admin')) {
-            targetPath = nextPath;
-          } else if (userRole === 'intern' && nextPath.startsWith('/intern')) {
-            targetPath = nextPath;
-          }
-        }
-
-        console.log('Auto-redirecting logged-in user to:', targetPath);
-        router.replace(targetPath);
+      } catch (e) {
+        console.warn('Auto-redirect role notice:', e);
       }
+
+      if (!mounted) return;
+      let targetPath = userRole === 'admin' ? '/admin' : '/intern';
+      const nextPath = searchParams.get('next');
+      if (nextPath) {
+        if (userRole === 'admin' && nextPath.startsWith('/admin')) {
+          targetPath = nextPath;
+        } else if (userRole === 'intern' && nextPath.startsWith('/intern')) {
+          targetPath = nextPath;
+        }
+      }
+
+      router.replace(targetPath);
     };
-    checkUser();
-  }, [searchParams]);
+    void checkUser();
+    return () => {
+      mounted = false;
+    };
+  }, [errorParam, router, searchParams]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,7 +92,7 @@ function LoginForm() {
     try {
       console.log('Attempting login for:', cleanEmail);
       
-      let loggedInUser: any = null;
+      let loggedInUser: User | null = null;
       let userRole = 'intern';
 
       // 1. Try standard Supabase Auth
@@ -167,9 +172,13 @@ function LoginForm() {
         console.log('Role-validated redirecting to:', targetPath);
         router.replace(targetPath);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Login error:', err);
-      setError(err.message || err.error_description || 'An unexpected error occurred. Please check your email and password.');
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'An unexpected error occurred. Please check your email and password.';
+      setError(message);
     } finally {
       setIsLoading(false);
     }
@@ -226,11 +235,15 @@ function LoginForm() {
         </div>
 
         <div className="relative z-10 max-w-lg">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-xs font-semibold font-heading text-red-300 mb-6 backdrop-blur">
+            <ShieldCheck className="w-4 h-4 text-red-400" />
+            100% Remote-First Engineering Hub
+          </div>
           <h1 className="font-heading text-5xl font-bold mb-6 leading-tight">
             Secure Access to Your <span className="text-red-400">Workspace</span>
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed mb-8">
-            Manage your internships, track project progress, and access verified certificates all in one centralized hub.
+            Manage your remote internships, collaborate on real-world projects, and access QR-verified certificates all in one centralized hub.
           </p>
           <div className="flex items-center gap-4 text-sm font-semibold font-heading tracking-widest uppercase text-red-400">
             <div className="w-12 h-[2px] bg-red-500" />
@@ -261,6 +274,16 @@ function LoginForm() {
             </Link>
              <h1 className="font-heading text-3xl font-bold text-foreground">Welcome Back</h1>
             <p className="text-slate-500 mt-2">Sign in to your account</p>
+          </div>
+
+          <div className="mb-6">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold font-heading text-slate-500 hover:text-red-600 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Website
+            </Link>
           </div>
 
           <div className="hidden lg:block mb-10">

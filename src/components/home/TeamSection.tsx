@@ -12,10 +12,10 @@ const teamMembers = [
 ];
 
 const highlights = [
-  'Headquartered in Bengaluru, India with regional office in Lalitpur, Nepal',
-  'Full-stack web, mobile, cloud, and multilingual AI engineering capabilities',
+  '100% remote-first company with distributed teams in Bengaluru & Lalitpur (no physical walk-in office)',
+  'Full-stack web, mobile, cloud, and multilingual AI engineering with weekly live video demos',
   '6+ proprietary digital products live across healthcare, education & commerce',
-  'Structured internship & placement prep ecosystem with verifiable certificates',
+  'Structured remote internship & placement prep ecosystem with QR-verifiable certificates',
 ];
 
 export default function TeamSection() {
@@ -76,7 +76,7 @@ export default function TeamSection() {
               Building Reliable Software &amp; Empowering Tech Talent
             </h2>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
-              ZAYA CODE HUB is an IT and software engineering company headquartered in Bengaluru, India, with an office in Lalitpur, Nepal. We partner with startups, institutions, and enterprises to ship scalable digital products while mentoring the next generation of engineers.
+              ZAYA CODE HUB is a 100% remote-first IT and software engineering company connecting distributed talent across Bengaluru, India, and Lalitpur, Nepal. Operating fully online without a physical walk-in office allows us to move faster, stay transparent with weekly video demos and live staging links, and mentor engineers anywhere.
             </p>
 
             <div className="grid grid-cols-2 gap-4 mb-8">

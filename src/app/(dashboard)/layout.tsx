@@ -43,15 +43,26 @@ export default function DashboardLayout({
   const isInternPath = pathname.startsWith('/intern');
 
   const [userData, setUserData] = useState<string | null>(null);
+  const [resolvedRole, setResolvedRole] = useState<'admin' | 'intern' | null>(null);
 
   React.useEffect(() => {
+    // If already verified, only enforce route guard without re-fetching or blocking UI
+    if (resolvedRole) {
+      if (resolvedRole === 'admin' && isInternPath) {
+        router.replace('/admin');
+      } else if (resolvedRole === 'intern' && isAdminPath) {
+        router.replace('/intern');
+      }
+      return;
+    }
+
     async function checkRole() {
       try {
         const { getActiveUser } = await import('@/lib/getActiveUser');
         const activeUser = await getActiveUser();
 
         if (!activeUser) {
-          router.push('/login');
+          router.replace('/login');
           return;
         }
 
@@ -60,7 +71,8 @@ export default function DashboardLayout({
         setUserData(name);
 
         const activeEmail = (activeUser.email || '').toLowerCase().trim();
-        let userRole = (activeEmail.includes('admin') || activeEmail === 'zayacodehub@gmail.com') ? 'admin' : 'intern';
+        let userRole: 'admin' | 'intern' =
+          activeEmail.includes('admin') || activeEmail === 'zayacodehub@gmail.com' ? 'admin' : 'intern';
 
         try {
           const { data: profile } = await supabase
@@ -69,7 +81,7 @@ export default function DashboardLayout({
             .eq('id', activeUser.id)
             .maybeSingle();
 
-          if (profile?.role) {
+          if (profile?.role === 'admin' || profile?.role === 'intern') {
             userRole = profile.role;
           }
           if (profile?.full_name) {
@@ -79,27 +91,25 @@ export default function DashboardLayout({
           console.warn('Profile role fetch notice:', e);
         }
 
-        // Enforce strict role-based portal access
+        setResolvedRole(userRole);
+
         if (userRole === 'admin' && isInternPath) {
-          console.log("Admin attempted to access intern portal. Redirecting to admin dashboard.");
-          router.push('/admin');
+          router.replace('/admin');
           return;
-        } 
-        
+        }
         if (userRole === 'intern' && isAdminPath) {
-          console.log("Intern attempted to access admin portal. Access denied.");
-          router.push('/intern');
+          router.replace('/intern');
           return;
         }
       } catch (err) {
-        console.error("Auth check failed:", err);
+        console.error('Auth check failed:', err);
       } finally {
         setIsLoading(false);
       }
     }
 
-    checkRole();
-  }, [pathname, router, isAdminPath, isInternPath]);
+    void checkRole();
+  }, [resolvedRole, router, isAdminPath, isInternPath]);
 
   React.useEffect(() => {
     if (!userId || isAdminPath) return;
@@ -146,8 +156,8 @@ export default function DashboardLayout({
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-10 w-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Verifying Credentials...</p>
+          <div className="h-10 w-10 border-4 border-red-600 border-t-transparent rounded-full animate-spin" />
+          <p className="text-slate-500 font-heading font-bold uppercase tracking-widest text-xs">Verifying Credentials...</p>
         </div>
       </div>
     );
@@ -253,14 +263,14 @@ export default function DashboardLayout({
                         href={link.href}
                         onClick={() => setIsSidebarOpen(false)}
                         className={cn(
-                          "flex items-center justify-between px-4 py-3 rounded-2xl transition-all text-xs tracking-tight relative group",
+                          "flex items-center justify-between px-4 py-3 rounded-2xl transition-all text-xs tracking-tight relative group font-heading",
                           isActive 
-                            ? "bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-700 text-white font-black shadow-lg shadow-blue-600/25 scale-[1.01]" 
-                            : "text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white font-bold"
+                            ? "bg-gradient-to-r from-red-600 to-red-800 text-white font-bold shadow-lg shadow-red-600/25 scale-[1.01]" 
+                            : "text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white font-semibold"
                         )}
                       >
                         <div className="flex items-center space-x-3">
-                          <link.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110 shrink-0", isActive ? "text-white" : "text-slate-400 dark:text-slate-500 group-hover:text-blue-600")} />
+                          <link.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110 shrink-0", isActive ? "text-white" : "text-slate-400 dark:text-slate-500 group-hover:text-red-600")} />
                           <span>{link.name}</span>
                         </div>
 
@@ -304,15 +314,15 @@ export default function DashboardLayout({
             </button>
             
             <div>
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight italic">
-                {isAdmin ? 'Management Console' : 'Intern Portal'}
+              <h2 className="font-heading text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                {isAdmin ? 'Management Console' : 'Remote Intern Portal'}
               </h2>
             </div>
           </div>
 
           <div className="flex items-center space-x-3">
             <button 
-              className="p-2.5 rounded-2xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors relative"
+              className="p-2.5 rounded-2xl text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-slate-800 transition-colors relative"
               title="Notifications"
             >
               <Bell className="h-5 w-5" />
@@ -321,7 +331,7 @@ export default function DashboardLayout({
               )}
             </button>
             
-            <div className="h-9 px-3.5 rounded-full bg-blue-50 dark:bg-blue-950/60 flex items-center gap-2 text-blue-600 dark:text-blue-400 font-black border border-blue-200/60 dark:border-blue-800 text-[10px] uppercase tracking-widest shadow-sm">
+            <div className="h-9 px-3.5 rounded-full bg-red-50 dark:bg-red-950/60 flex items-center gap-2 text-red-600 dark:text-red-400 font-bold font-heading border border-red-200/60 dark:border-red-800 text-[10px] uppercase tracking-widest shadow-sm">
               <User className="h-3.5 w-3.5" />
               <span>{userData ? userData.toUpperCase() : (isAdmin ? 'ADMINISTRATOR' : 'INTERN')}</span>
             </div>

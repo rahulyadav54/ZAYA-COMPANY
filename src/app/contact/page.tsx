@@ -50,10 +50,10 @@ export default function ContactPage() {
             <span>GET IN TOUCH</span>
           </div>
           <h1 className="font-heading text-4xl lg:text-6xl font-extrabold text-white mb-6">
-            Contact Our <span className="text-red-400">Bengaluru &amp; Nepal Offices</span>
+            Connect With Our <span className="text-red-400">Remote Engineering Team</span>
           </h1>
           <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto">
-            ZAYA CODE HUB is headquartered in Bengaluru, India, with an office in Lalitpur, Nepal. Contact us about software, apps, AI projects, and partnerships.
+            ZAYA CODE HUB is a 100% remote-first company operating across Bengaluru, India and Lalitpur, Nepal (no physical walk-in office). Reach us anytime online for software, apps, AI projects, and partnerships.
           </p>
         </div>
       </section>
@@ -92,10 +92,9 @@ export default function ContactPage() {
                     <MapPin className="h-6 w-6" />
                   </div>
                   <div>
-                    <h4 className="font-medium text-foreground mb-1">Headquarters</h4>
-                    <p className="text-slate-600 dark:text-slate-300">Bengaluru (Bangalore), Karnataka, India</p>
-                    <h4 className="mt-3 font-medium text-foreground mb-1">Nepal Office</h4>
-                    <p className="text-slate-600 dark:text-slate-300">Lalitpur, Nepal</p>
+                    <h4 className="font-medium text-foreground mb-1">100% Remote-First Operations</h4>
+                    <p className="text-slate-600 dark:text-slate-300">Distributed teams in Bengaluru, India &amp; Lalitpur, Nepal</p>
+                    <p className="text-slate-500 text-sm mt-1">We operate fully online (no physical walk-in office) with live video calls and weekly sprint demos.</p>
                   </div>
                 </div>
                 </div>

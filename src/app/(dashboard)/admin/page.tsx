@@ -68,86 +68,66 @@ export default function AdminDashboard() {
 
   const fetchData = async () => {
     setIsRefreshing(true);
-    
-    let applicationList: ApplicationRecord[] = [];
-    
-    // 1. Try fetching applications via API route first (bypasses browser RLS)
+
     try {
-      const res = await fetch('/api/admin/applications');
-      const json = (await res.json()) as { success?: boolean; applications?: ApplicationRecord[] };
-      if (json.success && Array.isArray(json.applications) && json.applications.length > 0) {
-        applicationList = json.applications;
+      // Run all dashboard queries in parallel for fast load times
+      const [appsApiRes, internsApiRes, paidCountRes, activeInternsRes] = await Promise.all([
+        fetch('/api/admin/applications').then((r) => r.json()).catch(() => null),
+        fetch('/api/admin/interns').then((r) => r.json()).catch(() => null),
+        supabase.from('submissions').select('id', { count: 'exact', head: true }).eq('payment_status', 'paid'),
+        supabase
+          .from('profiles')
+          .select('id, full_name, email, last_login, login_count, position')
+          .eq('role', 'intern')
+          .not('last_login', 'is', null)
+          .order('last_login', { ascending: false })
+          .limit(5),
+      ]);
+
+      let applicationList: ApplicationRecord[] =
+        appsApiRes?.success && Array.isArray(appsApiRes.applications) ? appsApiRes.applications : [];
+
+      if (applicationList.length === 0) {
+        const { data: apps } = await supabase
+          .from('applications')
+          .select('id, full_name, email, position, applied_at, created_at, status')
+          .order('applied_at', { ascending: false })
+          .limit(50);
+        if (apps) applicationList = apps as ApplicationRecord[];
       }
-    } catch (e: unknown) {
-      console.warn("API applications fetch error:", e);
-    }
 
-    // 2. Fallback to client-side Supabase query if API response was empty
-    if (applicationList.length === 0) {
-      const { data: apps } = await supabase
-        .from('applications')
-        .select('*')
-        .order('applied_at', { ascending: false });
+      let activeInternCount =
+        internsApiRes?.success && Array.isArray(internsApiRes.interns) ? internsApiRes.interns.length : 0;
 
-      if (apps && apps.length > 0) {
-        applicationList = apps as ApplicationRecord[];
+      if (activeInternCount === 0) {
+        const { count } = await supabase
+          .from('profiles')
+          .select('id', { count: 'exact', head: true })
+          .eq('role', 'intern');
+        activeInternCount = count || 0;
       }
-    }
 
-    // Fetch Interns Count via API Endpoint
-    let activeInternCount = 0;
-    try {
-      const resInt = await fetch('/api/admin/interns');
-      const jsonInt = (await resInt.json()) as { success?: boolean; interns?: ActiveInternRecord[] };
-      if (jsonInt.success && Array.isArray(jsonInt.interns)) {
-        activeInternCount = jsonInt.interns.length;
+      const total = applicationList.length;
+      const pending = applicationList.filter((a) => a.status === 'pending').length;
+      const revenue = (paidCountRes.count || 0) * 125;
+
+      setStats({
+        totalApps: total,
+        activeInterns: activeInternCount || 0,
+        pendingReviews: pending,
+        totalRevenue: revenue,
+      });
+      setRecentApps(applicationList.slice(0, 6));
+
+      if (activeInternsRes.data) {
+        setRecentActiveInterns(activeInternsRes.data);
       }
-    } catch (e: unknown) {
-      console.warn('API interns count error:', e);
+    } catch (err) {
+      console.error('Admin dashboard load error:', err);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
     }
-
-    if (activeInternCount === 0) {
-      const { count } = await supabase
-        .from('profiles')
-        .select('*', { count: 'exact', head: true })
-        .eq('role', 'intern');
-      activeInternCount = count || 0;
-    }
-
-    // Fetch Revenue (from paid submissions)
-    const { data: paidSubmissions } = await supabase
-      .from('submissions')
-      .select('id')
-      .eq('payment_status', 'paid');
-
-    const total = applicationList.length;
-    const pending = applicationList.filter(a => a.status === 'pending').length;
-    const revenue = (paidSubmissions?.length || 0) * 125;
-
-    setStats({
-      totalApps: total,
-      activeInterns: activeInternCount || 0,
-      pendingReviews: pending,
-      totalRevenue: revenue
-    });
-
-    setRecentApps(applicationList.slice(0, 6));
-
-    // Fetch Recently Active Interns
-    const { data: activeInterns } = await supabase
-      .from('profiles')
-      .select('id, full_name, email, last_login, login_count, position')
-      .eq('role', 'intern')
-      .not('last_login', 'is', null)
-      .order('last_login', { ascending: false })
-      .limit(5);
-    
-    if (activeInterns) {
-      setRecentActiveInterns(activeInterns);
-    }
-
-    setIsLoading(false);
-    setIsRefreshing(false);
   };
 
   useEffect(() => {

@@ -34,7 +34,7 @@ export default function Hero() {
               </span>
               <span className="hero-badge">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                Bengaluru &amp; Nepal
+                100% Remote-First
               </span>
             </div>
 
@@ -76,10 +76,10 @@ export default function Hero() {
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-400">
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-red-400" /> Bengaluru, India (HQ)
+                <MapPin className="h-4 w-4 text-red-400" /> Remote Hubs: Bengaluru &amp; Lalitpur
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-sky-400" /> Lalitpur, Nepal
+                <ShieldCheck className="h-4 w-4 text-emerald-400" /> 100% Online Delivery (No Walk-In Office)
               </span>
               <Link
                 href="/best-it-company-in-nepal"
@@ -105,10 +105,10 @@ export default function Hero() {
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
                 <div className="absolute bottom-5 left-5 right-5">
                   <p className="text-[11px] font-bold uppercase tracking-widest text-red-400 font-heading">
-                    ZAYA CODE HUB Workspace
+                    Remote-First Engineering
                   </p>
                   <p className="text-base sm:text-lg font-bold text-white font-heading mt-0.5">
-                    Bengaluru HQ · Lalitpur Office
+                    Bengaluru &amp; Lalitpur Teams
                   </p>
                 </div>
               </div>

@@ -316,8 +316,8 @@ const faqs = [
     a: 'We deliver custom web applications, mobile apps (Android & cross-platform), AI & voice automation, UI/UX product design, cloud integrations, and dedicated business software such as School ERP and Healthcare platforms.',
   },
   {
-    q: 'Where are your offices located?',
-    a: 'ZAYA CODE HUB is headquartered in Bengaluru, Karnataka, India, with our Nepal regional office in Lalitpur, Nepal. We serve clients remotely and on-site globally.',
+    q: 'How does ZAYA CODE HUB operate without a physical office?',
+    a: 'ZAYA CODE HUB is a 100% remote-first digital engineering company with distributed teams across Bengaluru, India and Lalitpur, Nepal. We do not maintain a physical walk-in office — instead, we build trust through live video discovery calls, weekly sprint demos, shared staging environments, clear milestone contracts, and QR-verifiable digital credentials.',
   },
   {
     q: 'How can I start a project or get an estimate?',
