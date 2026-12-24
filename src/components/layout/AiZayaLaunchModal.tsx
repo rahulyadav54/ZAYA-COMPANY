@@ -14,9 +14,13 @@ export default function AiZayaLaunchModal() {
   useEffect(() => {
     // Check if user has already seen or closed the modal in this session
     const isDismissed = sessionStorage.getItem('ai_zaya_launch_modal_dismissed');
-    const isDashboard = pathname?.startsWith('/admin') || pathname?.startsWith('/intern');
+    const isPortalOrAuth =
+      pathname?.startsWith('/admin') ||
+      pathname?.startsWith('/intern') ||
+      pathname?.startsWith('/login') ||
+      pathname?.startsWith('/register');
 
-    if (!isDismissed && !isDashboard) {
+    if (!isDismissed && !isPortalOrAuth) {
       const timer = setTimeout(() => {
         setIsOpen(true);
       }, 700); // Flash modal shortly after site load

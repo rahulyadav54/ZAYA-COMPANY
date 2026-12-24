@@ -32,15 +32,16 @@ export async function GET() {
       apps14dRowsRes,
       paidSubs14dRowsRes,
     ] = await Promise.all([
-      db.from('applications').select('id', { count: 'exact', head: true }),
-      db.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      db.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'accepted'),
-      db.from('applications').select('id', { count: 'exact', head: true }).gte('created_at', sevenDaysAgo),
+      db.from('applications').select('id', { count: 'exact', head: true }).not('email', 'ilike', '%@zayacodehub.com'),
+      db.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'pending').not('email', 'ilike', '%@zayacodehub.com'),
+      db.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'accepted').not('email', 'ilike', '%@zayacodehub.com'),
+      db.from('applications').select('id', { count: 'exact', head: true }).gte('created_at', sevenDaysAgo).not('email', 'ilike', '%@zayacodehub.com'),
       db
         .from('applications')
         .select('id', { count: 'exact', head: true })
         .gte('created_at', fourteenDaysAgo)
-        .lt('created_at', sevenDaysAgo),
+        .lt('created_at', sevenDaysAgo)
+        .not('email', 'ilike', '%@zayacodehub.com'),
       db.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'intern'),
       db
         .from('profiles')

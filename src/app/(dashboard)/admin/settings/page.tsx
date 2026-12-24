@@ -70,10 +70,16 @@ export default function AdminSettingsPage() {
     queryKey: ['admin-audit-logs'],
     queryFn: async () => {
       const res = await fetch('/api/admin/audit-logs?limit=40');
-      const json = (await res.json()) as { success: boolean; logs: AuditLogItem[] };
-      return json.logs || [];
+      const json = (await res.json()) as {
+        success: boolean;
+        logs: AuditLogItem[];
+        tableMissing?: boolean;
+      };
+      return json;
     },
   });
+  const auditLogs = auditQuery.data?.logs || [];
+  const isAuditTableMissing = Boolean(auditQuery.data?.tableMissing);
 
   const saveMutation = useMutation({
     mutationFn: async (payload: GeneralSettings) => {
@@ -234,9 +240,9 @@ export default function AdminSettingsPage() {
             <button
               type="button"
               onClick={() =>
-                exportToCsv('zaya-audit-logs.csv', (auditQuery.data || []) as unknown as Record<string, unknown>[])
+                exportToCsv('zaya-audit-logs.csv', auditLogs as unknown as Record<string, unknown>[])
               }
-              disabled={(auditQuery.data?.length || 0) === 0}
+              disabled={auditLogs.length === 0}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
@@ -264,7 +270,15 @@ export default function AdminSettingsPage() {
             <AlertCircle className="w-4 h-4" />
             Failed to load audit logs.
           </div>
-        ) : (auditQuery.data?.length || 0) === 0 ? (
+        ) : isAuditTableMissing ? (
+          <div className="p-6 text-center text-xs text-amber-700 dark:text-amber-300 bg-amber-50/60 dark:bg-amber-950/20">
+            Audit log &amp; settings tables are not yet initialized in Supabase. Run{' '}
+            <code className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 font-mono">
+              migration_admin_performance_rbac.sql
+            </code>{' '}
+            in your Supabase SQL Editor to enable persistent settings, RBAC roles, and audit logging.
+          </div>
+        ) : auditLogs.length === 0 ? (
           <div className="p-8 text-center text-xs text-slate-500">
             No audit events recorded yet. Actions like creating, updating, or deleting records will appear here.
           </div>
@@ -281,7 +295,7 @@ export default function AdminSettingsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {auditQuery.data!.map((log) => (
+                {auditLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                     <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-white">
                       {log.actor_email || 'system'}

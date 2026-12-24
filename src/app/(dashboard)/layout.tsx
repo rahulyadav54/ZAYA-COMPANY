@@ -129,7 +129,7 @@ export default function DashboardLayout({
         try {
           const { data: profile } = await supabase
             .from('profiles')
-            .select('role, full_name, admin_role')
+            .select('role, full_name')
             .eq('id', activeUser.id)
             .maybeSingle();
 
@@ -139,9 +139,7 @@ export default function DashboardLayout({
           if (profile?.full_name) {
             setUserData(profile.full_name);
           }
-          if (profile?.admin_role === 'manager') setAdminRoleLabel('Manager');
-          else if (profile?.admin_role === 'reviewer') setAdminRoleLabel('Reviewer');
-          else setAdminRoleLabel('Super Admin');
+          setAdminRoleLabel('Super Admin');
         } catch (e) {
           console.warn('Profile role fetch notice:', e);
         }

@@ -2,10 +2,16 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
   const [consent, setConsent] = useState<string | null>(null);
+  const pathname = usePathname();
+  const isPortal =
+    pathname?.startsWith("/admin") ||
+    pathname?.startsWith("/intern") ||
+    pathname?.startsWith("/login");
 
   useEffect(() => {
     try {
@@ -26,7 +32,7 @@ export default function CookieBanner() {
     setVisible(false);
   };
 
-  if (!visible) return null;
+  if (!visible || isPortal) return null;
 
   return (
     <div className="fixed inset-x-4 bottom-6 z-50 sm:inset-x-8">
