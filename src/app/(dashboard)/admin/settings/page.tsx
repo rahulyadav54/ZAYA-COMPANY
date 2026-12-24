@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Save,
@@ -44,7 +44,7 @@ const DEFAULT_SETTINGS: GeneralSettings = {
 
 export default function AdminSettingsPage() {
   const queryClient = useQueryClient();
-  const [form, setForm] = useState<GeneralSettings>(DEFAULT_SETTINGS);
+  const [draft, setDraft] = useState<Partial<GeneralSettings>>({});
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
   const settingsQuery = useQuery({
@@ -59,12 +59,12 @@ export default function AdminSettingsPage() {
     },
   });
 
-  useEffect(() => {
-    const general = settingsQuery.data?.settings?.general;
-    if (general) {
-      setForm((prev) => ({ ...prev, ...general }));
-    }
-  }, [settingsQuery.data]);
+  const form: GeneralSettings = {
+    ...DEFAULT_SETTINGS,
+    ...(settingsQuery.data?.settings?.general || {}),
+    ...draft,
+  };
+  const setForm = (next: GeneralSettings) => setDraft(next);
 
   const auditQuery = useQuery({
     queryKey: ['admin-audit-logs'],

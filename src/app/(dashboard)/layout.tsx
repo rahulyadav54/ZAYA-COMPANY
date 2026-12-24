@@ -72,13 +72,16 @@ export default function DashboardLayout({
   const isInternPath = pathname.startsWith('/intern');
 
   useEffect(() => {
-    setMounted(true);
-    try {
-      const saved = localStorage.getItem('zaya_admin_sidebar_collapsed');
-      if (saved === 'true') setIsCollapsed(true);
-    } catch {
-      // ignore
-    }
+    const id = window.setTimeout(() => {
+      setMounted(true);
+      try {
+        const saved = localStorage.getItem('zaya_admin_sidebar_collapsed');
+        if (saved === 'true') setIsCollapsed(true);
+      } catch {
+        // ignore
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   // Ctrl+K / Cmd+K global search shortcut

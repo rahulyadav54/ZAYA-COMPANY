@@ -35,10 +35,7 @@ export default function AdminCommandPalette({
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (!trimmed) {
-      setResults([]);
-      return;
-    }
+    if (!trimmed) return;
 
     const timer = setTimeout(async () => {
       setIsSearching(true);
@@ -80,7 +77,11 @@ export default function AdminCommandPalette({
             autoFocus
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setQuery(val);
+              if (!val.trim()) setResults([]);
+            }}
             placeholder="Search applications, interns, careers, magazine, messages..."
             className="flex-1 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
           />
