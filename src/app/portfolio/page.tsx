@@ -175,19 +175,19 @@ export default function PortfolioPage() {
     : products.filter(p => p.category === activeCategory);
 
   return (
-    <div className="bg-white dark:bg-slate-950 min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <div className="bg-background min-h-screen text-foreground transition-colors duration-300">
       {/* Header */}
-      <section className="py-16 sm:py-20 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
-        <div className="container mx-auto px-6 text-center max-w-4xl">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-medium tracking-wide mb-6">
-            <span className="text-blue-500">&#9679;</span>
+      <section className="subpage-hero py-16 sm:py-24 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <div className="hero-badge mb-6">
+            <span className="w-2 h-2 rounded-full bg-blue-400" />
             <span>PRODUCT PORTFOLIO</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white mb-6">
-            Our <span className="text-blue-700 dark:text-blue-300">Products & Projects</span>
+          <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6">
+            Our <span className="text-blue-400">Products &amp; Projects</span>
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Explore our flagship software products and digital solutions across Artificial Intelligence, Healthcare, Education, Public Safety, and E-commerce developed by <strong>ZAYA CODE HUB</strong>.
           </p>
 
@@ -197,10 +197,10 @@ export default function PortfolioPage() {
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+                className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold font-heading transition-all ${
                   activeCategory === cat
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
+                    : 'bg-white/10 text-slate-200 border border-white/15 hover:bg-white/20'
                 }`}
               >
                 {cat}

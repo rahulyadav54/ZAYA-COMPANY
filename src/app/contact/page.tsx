@@ -42,13 +42,17 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-950">
-      <section className="py-20 bg-slate-50 dark:bg-slate-900/50">
-        <div className="container mx-auto px-6 text-center">
-          <h1 className="text-4xl lg:text-6xl font-bold text-foreground mb-6">
-            Contact Our <span className="text-blue-600">Bengaluru & Nepal Offices</span>
+    <div className="bg-background text-foreground">
+      <section className="subpage-hero py-20 sm:py-24 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <div className="hero-badge mb-6">
+            <span className="w-2 h-2 rounded-full bg-blue-400" />
+            <span>GET IN TOUCH</span>
+          </div>
+          <h1 className="font-heading text-4xl lg:text-6xl font-extrabold text-white mb-6">
+            Contact Our <span className="text-blue-400">Bengaluru &amp; Nepal Offices</span>
           </h1>
-          <p className="text-xl text-foreground max-w-3xl mx-auto">
+          <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto">
             ZAYA CODE HUB is headquartered in Bengaluru, India, with an office in Lalitpur, Nepal. Contact us about software, apps, AI projects, and partnerships.
           </p>
         </div>

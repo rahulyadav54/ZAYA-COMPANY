@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { Award, Check, CalendarPlus, ArrowRight, UserCheck } from 'lucide-react';
 
 const teamMembers = [
   { name: 'Rahul Kumar Yadav', role: 'CEO & Founder', image: '/Teams/Rahul Kumar Yadav.png' },
@@ -10,35 +11,152 @@ const teamMembers = [
   { name: 'Aditya Chaurasiya', role: 'Marketing', image: '/Teams/Aditya Chaurasiya.jpg' },
 ];
 
+const highlights = [
+  'Headquartered in Bengaluru, India with regional office in Lalitpur, Nepal',
+  'Full-stack web, mobile, cloud, and multilingual AI engineering capabilities',
+  '6+ proprietary digital products live across healthcare, education & commerce',
+  'Structured internship & placement prep ecosystem with verifiable certificates',
+];
+
 export default function TeamSection() {
   return (
-    <section id="team-section" className="border-y border-slate-200 bg-white py-20 dark:border-slate-800 dark:bg-slate-950 md:py-24">
-      <div className="container mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="mb-11 grid gap-4 md:grid-cols-[1fr_.8fr] md:items-end">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700 dark:text-blue-400">The people behind it</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white sm:text-4xl">Meet the ZAYA CODE HUB team</h2>
+    <section id="about" className="section-padding bg-slate-50 dark:bg-slate-800/60">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Leadership Spotlight (Template About Layout) */}
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-20">
+          {/* Left: CEO Portrait Card */}
+          <div className="relative">
+            <div className="bg-gradient-to-br from-blue-600 to-slate-900 rounded-3xl p-1 shadow-2xl max-w-md mx-auto lg:mx-0">
+              <div className="bg-white dark:bg-slate-900 rounded-[22px] p-6 sm:p-8 text-center">
+                <div className="relative w-full aspect-[4/3.6] rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+                  <Image
+                    src="/Teams/Rahul Kumar Yadav.png"
+                    alt="Rahul Kumar Yadav - CEO & Founder of ZAYA CODE HUB"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 400px"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="mt-5">
+                  <div className="font-heading font-bold text-xl text-slate-900 dark:text-white">
+                    Rahul Kumar Yadav
+                  </div>
+                  <div className="text-blue-600 dark:text-blue-400 font-semibold text-sm mt-0.5">
+                    CEO &amp; Founder, ZAYA CODE HUB
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Floating Badge */}
+            <div className="hidden sm:block absolute -bottom-5 right-4 lg:-right-2 bg-white dark:bg-slate-800 rounded-xl p-4 shadow-xl border border-slate-100 dark:border-slate-700">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/40 rounded-full flex items-center justify-center">
+                  <Award className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                </div>
+                <div>
+                  <div className="font-heading font-bold text-sm text-slate-900 dark:text-white">
+                    India &amp; Nepal
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    Cross-Border Engineering
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <p className="max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 md:justify-self-end">Our team works across Bengaluru, India, and Lalitpur, Nepal, building and supporting digital products.</p>
+
+          {/* Right: Story, Stats & Highlights */}
+          <div>
+            <span className="section-tag mb-4">
+              <UserCheck className="w-3.5 h-3.5" />
+              About ZAYA CODE HUB
+            </span>
+            <h2 className="font-heading font-bold text-3xl lg:text-4xl text-slate-900 dark:text-white mt-3 mb-5">
+              Building Reliable Software &amp; Empowering Tech Talent
+            </h2>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+              ZAYA CODE HUB is an IT and software engineering company headquartered in Bengaluru, India, with an office in Lalitpur, Nepal. We partner with startups, institutions, and enterprises to ship scalable digital products while mentoring the next generation of engineers.
+            </p>
+
+            <div className="grid grid-cols-2 gap-4 mb-8">
+              <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700">
+                <div className="font-heading font-bold text-2xl text-blue-600 dark:text-blue-400">6+</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400">Flagship Products</div>
+              </div>
+              <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700">
+                <div className="font-heading font-bold text-2xl text-blue-600 dark:text-blue-400">50+</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400">AI Voice Languages</div>
+              </div>
+              <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700">
+                <div className="font-heading font-bold text-2xl text-blue-600 dark:text-blue-400">2 Hubs</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400">Bengaluru &amp; Lalitpur</div>
+              </div>
+              <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700">
+                <div className="font-heading font-bold text-2xl text-blue-600 dark:text-blue-400">100%</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400">Verifiable Credentials</div>
+              </div>
+            </div>
+
+            <div className="space-y-3 mb-8">
+              {highlights.map((item) => (
+                <div key={item} className="flex items-center gap-3">
+                  <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/40 rounded-full flex items-center justify-center shrink-0">
+                    <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <span className="text-slate-700 dark:text-slate-300 text-sm">{item}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Link href="/ceo/rahul-kumar-yadav" className="btn-primary-dark">
+                <CalendarPlus className="w-4 h-4" />
+                Meet Our CEO
+              </Link>
+              <Link href="/about" className="btn-outline-dark">
+                About Company
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
         </div>
 
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {teamMembers.map((member) => (
-            <li key={member.name} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-blue-200 hover:bg-blue-50/40 dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-blue-900 dark:hover:bg-slate-900 sm:p-5">
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
-                <Image src={member.image} alt={member.name} fill sizes="56px" className="object-cover" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-slate-900 dark:text-white">{member.name}</h3>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{member.role}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        {/* Full Leadership & Engineering Team Grid */}
+        <div className="pt-8 border-t border-slate-200 dark:border-slate-700">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 font-heading">
+                Leadership &amp; Core Team
+              </p>
+              <h3 className="font-heading font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white mt-1">
+                Meet the People Behind ZAYA CODE HUB
+              </h3>
+            </div>
+            <Link
+              href="/careers"
+              className="inline-flex items-center gap-2 text-sm font-semibold font-heading text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              Join our growing team <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
 
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href="/about" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200">About the company</Link>
-          <Link href="/careers" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-slate-500 dark:border-slate-700 dark:text-slate-100 dark:hover:border-slate-500">Careers</Link>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {teamMembers.map((member) => (
+              <li
+                key={member.name}
+                className="flex items-center gap-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 transition-all"
+              >
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
+                  <Image src={member.image} alt={member.name} fill sizes="64px" className="object-cover" />
+                </div>
+                <div>
+                  <h4 className="font-heading font-semibold text-slate-900 dark:text-white">{member.name}</h4>
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{member.role}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

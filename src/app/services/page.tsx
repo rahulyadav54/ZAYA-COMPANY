@@ -52,31 +52,35 @@ const services = [
 
 export default function ServicesPage() {
   return (
-    <div className="bg-white dark:bg-slate-950">
+    <div className="bg-background text-foreground">
       {/* Hero Header */}
-      <section className="py-20 bg-slate-50 dark:bg-slate-900/50">
-        <div className="container mx-auto px-6 text-center">
-          <h1 className="text-4xl lg:text-6xl font-bold text-foreground mb-6">
-            Software Development Services in <span className="text-blue-600">Nepal</span>
+      <section className="subpage-hero py-20 sm:py-24 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <div className="hero-badge mb-6">
+            <span className="w-2 h-2 rounded-full bg-blue-400" />
+            <span>OUR ENGINEERING SERVICES</span>
+          </div>
+          <h1 className="font-heading text-4xl lg:text-6xl font-extrabold text-white mb-6">
+            Software Development Services in <span className="text-blue-400">India &amp; Nepal</span>
           </h1>
-          <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
+          <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto">
             From our Bengaluru headquarters and Lalitpur office, ZAYA CODE HUB builds websites, mobile apps, AI solutions, and custom software for businesses, schools, and organizations in India and Nepal.
           </p>
         </div>
       </section>
 
       {/* Services Detailed Grid */}
-      <section className="py-24">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+      <section className="section-padding">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {services.map((service, index) => (
               <motion.div
                 key={service.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
+                transition={{ delay: index * 0.08 }}
                 viewport={{ once: true }}
-                className="flex flex-col h-full group"
+                className="zaya-card flex flex-col h-full group"
               >
                 <div className="mb-8 relative">
                   <div className={`w-16 h-16 rounded-xl ${service.color} flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform`}>

@@ -27,32 +27,31 @@ export default function MagazinePage() {
   }, []);
 
   return (
-    <div className="bg-white dark:bg-slate-950 min-h-screen">
+    <div className="bg-background min-h-screen">
       {/* Hero Section */}
-      <section className="relative py-24 bg-slate-900 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-20"></div>
-        <div className="container mx-auto px-6 relative z-10 text-center">
+      <section className="subpage-hero py-20 sm:py-24 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-blue-600/20 border border-blue-600/30 text-blue-400 text-sm font-bold mb-6"
+            className="hero-badge mb-6"
           >
-            <Newspaper className="h-4 w-4" />
+            <Newspaper className="h-4 w-4 text-blue-400" />
             <span>ZAYA CODE HUB MAGAZINE</span>
           </motion.div>
           <motion.h1 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-4xl lg:text-6xl font-bold text-white mb-6"
+            className="font-heading text-4xl lg:text-6xl font-extrabold text-white mb-6"
           >
-            Latest News & <span className="text-blue-500">Insights</span>
+            Latest News &amp; <span className="text-blue-400">Insights</span>
           </motion.h1>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="text-xl text-slate-400 max-w-2xl mx-auto"
+            className="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto"
           >
             Stay updated with the latest technological trends, company announcements, and career opportunities at ZAYA CODE HUB.
           </motion.p>

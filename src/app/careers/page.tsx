@@ -115,22 +115,22 @@ export default function CareersPage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       ))}
-      {/* Header */}
-      <section className="py-16 sm:py-20 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200/80 dark:border-slate-800">
-        <div className="container mx-auto px-6 text-center max-w-4xl">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wider mb-6">
-            <Sparkles className="h-4 w-4 text-amber-500" />
-            <span>INTERNSHIPS & CAREER OPPORTUNITIES</span>
+      {/* Hero */}
+      <section className="subpage-hero py-20 sm:py-24 text-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <div className="hero-badge mb-6">
+            <Sparkles className="h-4 w-4 text-cyan-400" />
+            <span>INTERNSHIPS &amp; CAREER OPPORTUNITIES</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-6">
-            Join the <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">Future</span> of Tech
+          <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6">
+            Join the <span className="text-blue-400">Future</span> of Tech
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
             We are looking for passionate individuals who want to learn, grow, and build real-world products. Click on any internship below to view complete responsibilities and requirements.
           </p>
-          <p className="mt-5 text-sm text-slate-500 dark:text-slate-400">
-            Questions about applying? <a href="mailto:hr@zayacodehub.in" className="font-semibold text-blue-700 hover:underline dark:text-blue-300">Contact HR at hr@zayacodehub.in</a>
+          <p className="mt-5 text-sm text-slate-300">
+            Questions about applying? <a href="mailto:hr@zayacodehub.in" className="font-semibold text-blue-400 hover:underline">Contact HR at hr@zayacodehub.in</a>
           </p>
         </div>
       </section>

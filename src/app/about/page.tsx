@@ -79,32 +79,32 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <div className="bg-background text-foreground transition-colors duration-300">
       {/* SECTION 1 — COMPANY INTRODUCTION */}
-      <section className="py-20 sm:py-24 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
-        <div className="container mx-auto px-6">
+      <section className="subpage-hero py-20 sm:py-24 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-medium tracking-wide mb-6">
-              <span className="text-blue-500">&#9679;</span>
+            <div className="hero-badge mb-6">
+              <span className="w-2 h-2 rounded-full bg-blue-400" />
               <span>ABOUT ZAYA CODE HUB</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white mb-8 leading-tight">
-              IT Company Headquartered in <span className="text-blue-700 dark:text-blue-300">Bengaluru, India</span>
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+              IT Company Headquartered in <span className="text-blue-400">Bengaluru, India</span>
             </h1>
 
-            <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed mb-10">
+            <p className="text-lg sm:text-xl text-slate-300 leading-relaxed mb-10">
               <strong>ZAYA CODE HUB</strong> is headquartered in Bengaluru, India, with an office in Lalitpur, Nepal. Our team designs and develops custom websites, mobile apps, AI-powered applications, educational platforms, healthcare solutions, public safety systems, and business software for organizations in both markets and beyond.
             </p>
 
             {/* Core Domain Badges */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-left">
               {domains.map((dom, i) => (
-                <div key={i} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center space-x-3">
+                <div key={i} className="p-4 rounded-2xl bg-white/10 backdrop-blur border border-white/15 shadow-sm flex items-center space-x-3">
                   <div className={`p-2.5 rounded-xl ${dom.bg} shrink-0`}>
                     <dom.icon className={`h-5 w-5 ${dom.color}`} />
                   </div>
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                  <span className="text-xs sm:text-sm font-bold font-heading text-white leading-tight">
                     {dom.title}
                   </span>
                 </div>

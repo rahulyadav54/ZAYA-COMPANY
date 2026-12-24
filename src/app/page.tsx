@@ -1,171 +1,616 @@
 export const metadata = {
   title: 'ZAYA CODE HUB | IT Company in Bengaluru & Nepal',
-  description: 'ZAYA CODE HUB is headquartered in Bengaluru, India, with an office in Lalitpur, Nepal. We build custom websites, mobile apps, AI solutions, and business software.',
-}
+  description:
+    'ZAYA CODE HUB is headquartered in Bengaluru, India, with an office in Lalitpur, Nepal. We build custom websites, mobile apps, AI solutions, and business software.',
+};
 
-import Hero from "@/components/home/Hero";
-import ServicesGrid from "@/components/home/ServicesGrid";
-import TeamSection from "@/components/home/TeamSection";
-import { 
-  ArrowRight, 
-  Bot, 
-  Stethoscope, 
-  GraduationCap, 
-  BookOpen, 
-  ShieldAlert, 
-  ShoppingBag, 
-} from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
+import Hero from '@/components/home/Hero';
+import ServicesGrid from '@/components/home/ServicesGrid';
+import TeamSection from '@/components/home/TeamSection';
+import {
+  ConsultationBookingSection,
+  TestimonialsSection,
+  FaqSection,
+  NewsletterSection,
+} from '@/components/home/HomeInteractiveSections';
+import {
+  ArrowRight,
+  Bot,
+  Stethoscope,
+  GraduationCap,
+  BookOpen,
+  ShieldAlert,
+  ShoppingBag,
+  PhoneCall,
+  Star,
+  Users,
+  Cpu,
+  ShieldCheck,
+  Building2,
+  GitBranch,
+  ClipboardList,
+  Compass,
+  Code2,
+  Rocket,
+  LayoutGrid,
+  Rss,
+  Calendar,
+  MapPin,
+  Clock,
+  Sparkles,
+} from 'lucide-react';
+import Link from 'next/link';
+import Image from 'next/image';
+
+const products = [
+  {
+    id: 'ai-zaya',
+    name: 'AI ZAYA',
+    category: 'AI & Productivity',
+    href: '/ai-zaya',
+    image: '/images/ai-zaya-app.png',
+    icon: Bot,
+    featured: true,
+    gradient: 'from-blue-600 to-indigo-800',
+    iconBg: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400',
+    shortDesc:
+      'AI-powered intelligent assistant featuring 50+ language voice interaction, study support, writing assistance, and Brain Game Assistant.',
+    meta: '50+ Languages · Voice & Study AI',
+  },
+  {
+    id: 'nepcare',
+    name: 'NepCare',
+    category: 'Healthcare & Telemedicine',
+    href: '/portfolio',
+    image: '/images/nepcare-app.png',
+    icon: Stethoscope,
+    featured: false,
+    gradient: '',
+    iconBg: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400',
+    shortDesc:
+      'Digital healthcare and telemedicine platform facilitating doctor discovery, video consultations, hospital listings, and medicine reminders.',
+    meta: 'Telemedicine & Clinic Network',
+  },
+  {
+    id: 'zaya-school',
+    name: 'ZAYA School',
+    category: 'School Management',
+    href: '/portfolio',
+    image: '/images/zaya-school.png',
+    icon: GraduationCap,
+    featured: false,
+    gradient: '',
+    iconBg: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400',
+    shortDesc:
+      'Comprehensive school management platform featuring 4 dedicated panels for Admins, Teachers, Students, and Parents.',
+    meta: '4 Dedicated Role Panels',
+  },
+  {
+    id: 'zaya-learn',
+    name: 'ZAYA Learn',
+    category: 'Digital Education eBooks',
+    href: '/portfolio',
+    image: '/images/zaya-learn.png',
+    icon: BookOpen,
+    featured: false,
+    gradient: '',
+    iconBg: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400',
+    shortDesc:
+      'Digital eBook and course reading platform for programming languages including Python, C++, Java, JavaScript, and Web Development.',
+    meta: 'Interactive Programming Library',
+  },
+  {
+    id: 'surakshanep',
+    name: 'SurakshaNep',
+    category: 'Emergency & Public Safety',
+    href: '/portfolio',
+    image: '/images/surakshanep-app.png',
+    icon: ShieldAlert,
+    featured: false,
+    gradient: '',
+    iconBg: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400',
+    shortDesc:
+      'Emergency response platform with 1-tap SOS alerts, live location sharing, police/ambulance dispatch, and quick women safety alerts.',
+    meta: '24/7 SOS & Live Dispatch',
+  },
+  {
+    id: 'zayamart',
+    name: 'ZAYAMART',
+    category: 'Local Market & Grocery Delivery',
+    href: '/portfolio',
+    image: '/images/zayamart-app.png',
+    icon: ShoppingBag,
+    featured: true,
+    gradient: 'from-slate-800 to-slate-900',
+    iconBg: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400',
+    shortDesc:
+      'Direct farmer-to-consumer digital marketplace enabling rapid delivery of fresh produce, organic food, and groceries within minutes/hours.',
+    meta: 'Direct Farm-to-Door Commerce',
+  },
+];
+
+const magazineHighlights = [
+  {
+    tag: 'AI Engineering',
+    date: 'Tech Insights',
+    title: 'How Multilingual Voice AI Is Transforming Education & Support',
+    excerpt:
+      'Inside the architecture of AI ZAYA and how 50+ language voice models make digital tools accessible to every learner.',
+    gradient: 'from-blue-600 to-indigo-700',
+  },
+  {
+    tag: 'Product Design',
+    date: 'Engineering Blog',
+    title: 'Building Multi-Role SaaS Platforms for Schools & Clinics',
+    excerpt:
+      'Lessons from designing ZAYA School and NepCare with fast, intuitive dashboards for non-technical everyday users.',
+    gradient: 'from-cyan-600 to-blue-700',
+  },
+  {
+    tag: 'Career Growth',
+    date: 'Placement Prep',
+    title: 'Cracking Full-Stack & Aptitude Rounds: A Practical Roadmap',
+    excerpt:
+      'How structured coding challenges, timed mock tests, and real internship projects prepare graduates for top tech teams.',
+    gradient: 'from-indigo-600 to-purple-700',
+  },
+];
 
 export default function Home() {
-  const products = [
-    {
-      id: 'ai-zaya',
-      name: 'AI ZAYA',
-      category: 'AI & Productivity',
-      image: '/images/ai-zaya-app.png',
-      icon: Bot,
-      iconBg: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',
-      shortDesc: 'AI-powered intelligent assistant featuring 50+ language voice interaction, study support, writing assistance, and Brain Game Assistant.',
-    },
-    {
-      id: 'nepcare',
-      name: 'NepCare',
-      category: 'Healthcare & Telemedicine',
-      image: '/images/nepcare-app.png',
-      icon: Stethoscope,
-      iconBg: 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400',
-      shortDesc: 'Digital healthcare and telemedicine platform facilitating doctor discovery, video consultations, hospital listings, and medicine reminders.',
-    },
-    {
-      id: 'zaya-school',
-      name: 'ZAYA School',
-      category: 'School Management',
-      image: '/images/zaya-school.png',
-      icon: GraduationCap,
-      iconBg: 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400',
-      shortDesc: 'Comprehensive school management platform featuring 4 dedicated panels for Admins, Teachers, Students, and Parents.',
-    },
-    {
-      id: 'zaya-learn',
-      name: 'ZAYA Learn',
-      category: 'Digital Education eBooks',
-      image: '/images/zaya-learn.png',
-      icon: BookOpen,
-      iconBg: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
-      shortDesc: 'Digital eBook and course reading platform for programming languages including Python, C++, Java, JavaScript, and Web Development.',
-    },
-    {
-      id: 'surakshanep',
-      name: 'SurakshaNep',
-      category: 'Emergency & Public Safety',
-      image: '/images/surakshanep-app.png',
-      icon: ShieldAlert,
-      iconBg: 'bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400',
-      shortDesc: 'Emergency response platform with 1-tap SOS alerts, live location sharing, police/ambulance dispatch, and quick women safety alerts.',
-    },
-    {
-      id: 'zayamart',
-      name: 'ZAYAMART',
-      category: 'Local Market & Grocery Delivery',
-      image: '/images/zayamart-app.png',
-      icon: ShoppingBag,
-      iconBg: 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
-      shortDesc: 'Direct farmer-to-consumer digital marketplace enabling rapid delivery of fresh produce, organic food, and groceries within minutes/hours.',
-    }
-  ];
-  const [featuredProduct, ...otherProducts] = products;
-
   return (
-    <div className="bg-white text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+    <div className="bg-background text-foreground">
+      {/* 1. HERO */}
       <Hero />
 
-      {/* Flagship Products Showcase */}
-      <section className="border-y border-slate-200 bg-[#f7f8fc] py-20 dark:border-slate-800 dark:bg-slate-900/50 sm:py-24">
-        <div className="container mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="mb-11 max-w-3xl space-y-3">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700 dark:text-blue-400">Made by ZAYA</p>
-            <h2 className="text-3xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white sm:text-4xl lg:text-5xl">
-              Products built around people.
+      {/* 2. HIGHLIGHT ACTION BANNER */}
+      <div className="bg-blue-600 py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-white">
+              <span className="w-3 h-3 bg-white rounded-full animate-pulse shrink-0" />
+              <span className="font-heading font-semibold text-base">
+                Need Custom Software, Mobile Apps, or AI Automation?
+              </span>
+              <span className="text-blue-100 text-sm hidden md:block">
+                Our Bengaluru &amp; Lalitpur engineering teams are ready to help.
+              </span>
+            </div>
+            <a
+              href="tel:+917033399183"
+              className="bg-white text-blue-700 font-heading font-bold px-6 py-2.5 rounded-lg hover:bg-blue-50 transition-all text-sm whitespace-nowrap flex items-center gap-2 shadow"
+            >
+              <PhoneCall className="w-4 h-4" />
+              Call +91 7033399183
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. QUICK CONSULTATION BOOKING FORM */}
+      <ConsultationBookingSection />
+
+      {/* 4. ABOUT LEADERSHIP & TEAM */}
+      <TeamSection />
+
+      {/* 5. SERVICES GRID */}
+      <ServicesGrid />
+
+      {/* 6. WHY CHOOSE US (DARK SLATE GRADIENT) */}
+      <section className="section-padding bg-gradient-to-br from-slate-900 to-slate-800 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <span className="inline-flex items-center gap-2 bg-blue-600/20 text-blue-300 text-xs font-bold font-heading px-4 py-2 rounded-full uppercase tracking-wide mb-4">
+              <Star className="w-3.5 h-3.5" />
+              Why Choose Us
+            </span>
+            <h2 className="font-heading font-bold text-3xl lg:text-4xl mt-2">
+              The ZAYA CODE HUB Difference
             </h2>
-            <p className="max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
-              A growing collection of digital tools for learning, healthcare, safety, and everyday work.
+            <p className="text-slate-400 mt-3 max-w-xl mx-auto">
+              Reliable product engineering with a human-first approach, backed by modern cloud and AI stacks.
             </p>
           </div>
 
-          <div className="mx-auto max-w-7xl">
-            <article className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/[0.04] dark:border-slate-800 dark:bg-slate-950 md:grid-cols-2">
-              <div className="relative min-h-72 bg-slate-100 dark:bg-slate-950 sm:min-h-96">
-                <Image src={featuredProduct.image} alt={`${featuredProduct.name} product preview`} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover object-center transition duration-700 hover:scale-[1.02]" />
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all hover:-translate-y-1 text-center">
+              <div className="w-14 h-14 bg-blue-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users className="w-7 h-7 text-blue-400" />
               </div>
-              <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700 dark:text-blue-400">{featuredProduct.category}</p>
-                <h3 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl">{featuredProduct.name}</h3>
-                <p className="mt-4 max-w-xl leading-7 text-slate-600 dark:text-slate-300">{featuredProduct.shortDesc}</p>
-                <Link href="/portfolio" className="mt-7 inline-flex min-h-12 w-fit items-center gap-2 rounded-xl bg-blue-700 px-5 font-semibold text-white transition hover:bg-blue-800">
-                  Explore the product portfolio <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </article>
+              <h3 className="font-heading font-semibold text-lg mb-2">Dedicated Engineers</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">
+                Cross-functional product designers, full-stack developers, and AI specialists under one roof.
+              </p>
+            </div>
 
-            <ul className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-              {otherProducts.map((prod) => (
-                <li key={prod.id} className="rounded-2xl border border-slate-200 bg-white/80 p-5 dark:border-slate-800 dark:bg-slate-950/70">
-                  <div className="flex items-center gap-3">
-                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${prod.iconBg}`}><prod.icon className="h-5 w-5" /></div>
-                    <div><h3 className="font-semibold text-slate-900 dark:text-white">{prod.name}</h3><p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">{prod.category}</p></div>
-                  </div>
-                  <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{prod.shortDesc}</p>
-                </li>
-              ))}
-            </ul>
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all hover:-translate-y-1 text-center">
+              <div className="w-14 h-14 bg-cyan-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Cpu className="w-7 h-7 text-cyan-400" />
+              </div>
+              <h3 className="font-heading font-semibold text-lg mb-2">AI-First Architecture</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">
+                Built with modern Next.js, React Native, Supabase, and intelligent automation from day one.
+              </p>
+            </div>
+
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all hover:-translate-y-1 text-center">
+              <div className="w-14 h-14 bg-emerald-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <ShieldCheck className="w-7 h-7 text-emerald-400" />
+              </div>
+              <h3 className="font-heading font-semibold text-lg mb-2">Transparent Delivery</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">
+                Clear milestones, weekly demos, and clean maintainable codebases you fully own.
+              </p>
+            </div>
+
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all hover:-translate-y-1 text-center">
+              <div className="w-14 h-14 bg-indigo-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Building2 className="w-7 h-7 text-indigo-400" />
+              </div>
+              <h3 className="font-heading font-semibold text-lg mb-2">India &amp; Nepal Hubs</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">
+                Headquartered in Bengaluru with an active office in Lalitpur, serving clients globally.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. STATS BAND */}
+      <section className="bg-blue-600 py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4">
+            <div className="stat-item">
+              <div className="font-heading font-black text-4xl lg:text-5xl text-white">6+</div>
+              <div className="text-blue-100 text-sm mt-1">Flagship Products Live</div>
+            </div>
+            <div className="stat-item">
+              <div className="font-heading font-black text-4xl lg:text-5xl text-white">50+</div>
+              <div className="text-blue-100 text-sm mt-1">AI Voice Languages</div>
+            </div>
+            <div className="stat-item">
+              <div className="font-heading font-black text-4xl lg:text-5xl text-white">98%</div>
+              <div className="text-blue-100 text-sm mt-1">Client Satisfaction</div>
+            </div>
+            <div className="stat-item">
+              <div className="font-heading font-black text-4xl lg:text-5xl text-white">24/7</div>
+              <div className="text-blue-100 text-sm mt-1">Support &amp; Learning Portal</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. ENGINEERING PROCESS TIMELINE */}
+      <section className="section-padding bg-white dark:bg-slate-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="section-tag mb-4">
+              <GitBranch className="w-3.5 h-3.5" />
+              How We Build
+            </span>
+            <h2 className="font-heading font-bold text-3xl lg:text-4xl text-slate-900 dark:text-white mt-3">
+              From Idea to Production Launch
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 mt-3 max-w-xl mx-auto">
+              A structured, transparent engineering workflow built for speed and long-term reliability.
+            </p>
           </div>
 
-          {/* View All Products CTA */}
-          <div className="mt-10 text-center">
-            <Link
-              href="/portfolio"
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 font-semibold text-slate-900 transition hover:border-blue-300 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:border-blue-700 dark:hover:text-blue-300"
-            >
-              <span>View all products</span>
-              <ArrowRight className="h-5 w-5" />
+          <div className="relative">
+            <div className="hidden lg:block absolute top-10 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-blue-200 via-blue-600 to-blue-200 dark:from-blue-900 dark:via-blue-500 dark:to-blue-900" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div className="text-center relative zaya-card">
+                <div className="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-600/25 relative z-10">
+                  <ClipboardList className="w-9 h-9 text-white" />
+                </div>
+                <div className="font-heading font-bold text-base text-slate-900 dark:text-white mb-2">
+                  1. Discovery &amp; Scope
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 text-sm">
+                  Clear alignment on business goals, user journeys, technical stack, and timeline.
+                </p>
+              </div>
+
+              <div className="text-center relative zaya-card">
+                <div className="w-20 h-20 bg-slate-800 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg relative z-10">
+                  <Compass className="w-9 h-9 text-white" />
+                </div>
+                <div className="font-heading font-bold text-base text-slate-900 dark:text-white mb-2">
+                  2. UI/UX &amp; Architecture
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 text-sm">
+                  Interactive prototypes, database schema design, and scalable cloud blueprints.
+                </p>
+              </div>
+
+              <div className="text-center relative zaya-card">
+                <div className="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-600/25 relative z-10">
+                  <Code2 className="w-9 h-9 text-white" />
+                </div>
+                <div className="font-heading font-bold text-base text-slate-900 dark:text-white mb-2">
+                  3. Agile Engineering
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 text-sm">
+                  Clean, tested frontend, mobile, and API sprints with continuous preview builds.
+                </p>
+              </div>
+
+              <div className="text-center relative zaya-card">
+                <div className="w-20 h-20 bg-slate-800 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg relative z-10">
+                  <Rocket className="w-9 h-9 text-white" />
+                </div>
+                <div className="font-heading font-bold text-base text-slate-900 dark:text-white mb-2">
+                  4. Launch &amp; Scale
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 text-sm">
+                  Production deployment, performance monitoring, and ongoing feature evolution.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FLAGSHIP PRODUCTS SHOWCASE (TEMPLATE DEPARTMENTS 6-CARD GRID) */}
+      <section id="products" className="section-padding bg-slate-50 dark:bg-slate-800/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <span className="section-tag mb-4">
+              <LayoutGrid className="w-3.5 h-3.5" />
+              Made By ZAYA
+            </span>
+            <h2 className="font-heading font-bold text-3xl lg:text-4xl text-slate-900 dark:text-white mt-3">
+              Flagship Digital Products
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 mt-3 max-w-xl mx-auto">
+              A growing suite of software products built around people — across AI, healthcare, education, public safety, and commerce.
+            </p>
+          </div>
+
+          {/* Featured Spotlight Banner */}
+          <article className="mb-10 grid overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl md:grid-cols-2">
+            <div className="relative min-h-64 bg-slate-100 dark:bg-slate-950 sm:min-h-80">
+              <Image
+                src="/images/ai-zaya-app.png"
+                alt="AI ZAYA product preview"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover object-center"
+              />
+            </div>
+            <div className="flex flex-col justify-center p-7 sm:p-10">
+              <p className="text-xs font-bold font-heading uppercase tracking-widest text-blue-600 dark:text-blue-400">
+                Featured Product · AI &amp; Productivity
+              </p>
+              <h3 className="mt-2 font-heading text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                AI ZAYA
+              </h3>
+              <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                Our flagship intelligent assistant featuring 50+ language voice interaction, study support, writing assistance, and Brain Game Assistant.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/ai-zaya" className="btn-primary text-sm py-2.5 px-5">
+                  Explore AI ZAYA <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link href="/portfolio" className="btn-outline-dark text-sm py-2.5 px-5">
+                  Full Portfolio
+                </Link>
+              </div>
+            </div>
+          </article>
+
+          {/* 6-Card Product Grid */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {products.map((prod) =>
+              prod.featured ? (
+                <Link
+                  key={prod.id}
+                  href={prod.href}
+                  className={`dept-card bg-gradient-to-br ${prod.gradient} text-white p-7 shadow-lg block`}
+                >
+                  <prod.icon className="w-10 h-10 mb-4 opacity-90 text-blue-200" />
+                  <h3 className="font-heading font-bold text-xl mb-2">{prod.name}</h3>
+                  <p className="text-blue-100/90 text-sm leading-relaxed">{prod.shortDesc}</p>
+                  <div className="mt-4 text-xs text-cyan-300 font-semibold font-heading">
+                    {prod.meta} →
+                  </div>
+                </Link>
+              ) : (
+                <Link
+                  key={prod.id}
+                  href={prod.href}
+                  className="dept-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 p-7 shadow-sm hover:shadow-xl block"
+                >
+                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 ${prod.iconBg}`}>
+                    <prod.icon className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-heading font-bold text-xl text-slate-900 dark:text-white mb-2">
+                    {prod.name}
+                  </h3>
+                  <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
+                    {prod.shortDesc}
+                  </p>
+                  <div className="mt-4 text-xs text-blue-600 dark:text-blue-400 font-semibold font-heading">
+                    {prod.meta} →
+                  </div>
+                </Link>
+              )
+            )}
+          </div>
+
+          <div className="text-center mt-10">
+            <Link href="/portfolio" className="btn-outline-dark">
+              View All Products &amp; Case Studies
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Engineering Capabilities & Custom Solutions */}
-      <ServicesGrid />
+      {/* 10. TESTIMONIALS SLIDER */}
+      <TestimonialsSection />
 
-      {/* Leadership & Engineering Team */}
-      <TeamSection />
-
-      {/* Career & Internship Opportunities CTA */}
-      <section className="relative overflow-hidden bg-slate-950 py-20 text-white sm:py-24">
-        <div className="pointer-events-none absolute -right-20 -top-36 h-96 w-96 rounded-full bg-blue-600/25 blur-3xl" />
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="mx-auto max-w-4xl space-y-6 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-300">Careers & internships</p>
-            <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl lg:text-5xl">
-              Launch Your Tech Career at ZAYA CODE HUB
+      {/* 11. MAGAZINE & INSIGHTS */}
+      <section id="magazine" className="section-padding bg-slate-50 dark:bg-slate-800/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <span className="section-tag mb-4">
+              <Rss className="w-3.5 h-3.5" />
+              ZAYA Magazine
+            </span>
+            <h2 className="font-heading font-bold text-3xl lg:text-4xl text-slate-900 dark:text-white mt-3">
+              Engineering &amp; Product Insights
             </h2>
-            <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              Gain hands-on experience building real-world digital products in Web Development, Mobile Apps, UI/UX Design, and AI. Receive verifiable certificates and 1-on-1 mentorship.
+            <p className="text-slate-500 dark:text-slate-400 mt-3 max-w-xl mx-auto">
+              Articles, tutorials, and company updates from our engineering and product teams.
             </p>
-            <div className="flex flex-wrap justify-center gap-4 pt-4">
-              <Link
-                href="/careers"
-                className="px-8 py-4 rounded-lg bg-white text-slate-900 font-medium text-base hover:bg-slate-100 transition-colors"
-              >
-                View Open Internships
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {magazineHighlights.map((post) => (
+              <article key={post.title} className="blog-card flex flex-col justify-between">
+                <div>
+                  <div className={`h-44 bg-gradient-to-br ${post.gradient} relative overflow-hidden`}>
+                    <div className="absolute inset-0 flex items-center justify-center opacity-20">
+                      <Code2 className="w-20 h-20 text-white" />
+                    </div>
+                    <div className="absolute top-3 left-3 bg-white/20 backdrop-blur text-white text-xs font-semibold px-3 py-1 rounded-full font-heading">
+                      {post.tag}
+                    </div>
+                  </div>
+                  <div className="p-6">
+                    <div className="text-xs text-slate-400 mb-2 flex items-center gap-2">
+                      <Calendar className="w-3.5 h-3.5" />
+                      {post.date}
+                    </div>
+                    <h3 className="font-heading font-semibold text-lg text-slate-900 dark:text-white mb-2 leading-snug">
+                      {post.title}
+                    </h3>
+                    <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                      {post.excerpt}
+                    </p>
+                  </div>
+                </div>
+                <div className="px-6 pb-6">
+                  <Link
+                    href="/magazine"
+                    className="text-blue-600 dark:text-blue-400 text-sm font-semibold font-heading inline-flex items-center gap-1.5 hover:gap-2.5 transition-all"
+                  >
+                    Read in Magazine <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="text-center mt-10">
+            <Link href="/magazine" className="btn-outline-dark">
+              <BookOpen className="w-5 h-5" />
+              Explore ZAYA Magazine
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 12. FAQ ACCORDION */}
+      <FaqSection />
+
+      {/* 13. CAREERS & INTERNSHIPS CTA */}
+      <section
+        className="section-padding text-white"
+        style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1d4ed8 100%)' }}
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="inline-flex items-center gap-2 bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold font-heading px-4 py-2 rounded-full uppercase tracking-wide mb-6">
+            <Sparkles className="w-3.5 h-3.5" />
+            Careers &amp; Internships
+          </div>
+          <h2 className="font-heading font-bold text-3xl lg:text-4xl text-white mb-5 leading-tight">
+            Launch Your Tech Career at ZAYA CODE HUB
+          </h2>
+          <p className="text-slate-300 text-base sm:text-lg mb-8 max-w-2xl mx-auto">
+            Gain hands-on experience building real-world digital products in Web Development, Mobile Apps, UI/UX Design, and AI. Receive verifiable certificates and 1-on-1 mentorship.
+          </p>
+          <div className="flex flex-wrap gap-4 justify-center">
+            <Link href="/careers" className="btn-primary text-base py-3.5 px-8">
+              View Open Internships <ArrowRight className="w-5 h-5" />
+            </Link>
+            <Link href="/placement-prep" className="btn-outline text-base py-3.5 px-8">
+              Placement Preparation
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 14. NEWSLETTER */}
+      <NewsletterSection />
+
+      {/* 15. CONTACT CARDS SECTION */}
+      <section id="contact" className="section-padding bg-white dark:bg-slate-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <span className="section-tag mb-4">
+              <MapPin className="w-3.5 h-3.5" />
+              Contact Us
+            </span>
+            <h2 className="font-heading font-bold text-3xl lg:text-4xl text-slate-900 dark:text-white mt-3">
+              Get In Touch
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 mt-3">
+              We&apos;re here to answer your project, partnership, and career questions.
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-6">
+            <div className="zaya-card text-center">
+              <div className="w-14 h-14 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <PhoneCall className="w-7 h-7 text-blue-600 dark:text-blue-400" />
+              </div>
+              <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white mb-2">
+                Direct Phone &amp; WhatsApp
+              </h3>
+              <a href="tel:+917033399183" className="text-blue-600 dark:text-blue-400 font-bold text-lg font-heading">
+                +91 7033399183
+              </a>
+              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                General: zayacodehub@gmail.com
+              </p>
+            </div>
+
+            <div className="zaya-card text-center">
+              <div className="w-14 h-14 bg-cyan-100 dark:bg-cyan-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <MapPin className="w-7 h-7 text-cyan-600 dark:text-cyan-400" />
+              </div>
+              <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white mb-2">
+                Office Locations
+              </h3>
+              <p className="text-slate-600 dark:text-slate-300 text-sm">
+                <strong>HQ:</strong> Bengaluru, Karnataka, India
+                <br />
+                <strong>Nepal:</strong> Lalitpur, Nepal
+              </p>
+              <Link href="/contact" className="text-blue-600 dark:text-blue-400 text-sm font-medium mt-2 inline-block">
+                Contact &amp; Map →
               </Link>
-              <Link
-                href="/about"
-                className="px-8 py-4 rounded-lg border border-white/30 text-white font-medium text-base hover:bg-white/10 transition-colors"
-              >
-                About Our Company
-              </Link>
+            </div>
+
+            <div className="zaya-card text-center">
+              <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Clock className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white mb-2">
+                Working Hours
+              </h3>
+              <div className="text-slate-600 dark:text-slate-300 text-sm space-y-1">
+                <div>
+                  Monday – Friday: <strong>9:00 AM – 6:30 PM</strong>
+                </div>
+                <div>
+                  Saturday: <strong>10:00 AM – 4:00 PM</strong>
+                </div>
+                <div>
+                  HR &amp; Careers: <strong className="text-blue-600 dark:text-blue-400">hr@zayacodehub.in</strong>
+                </div>
+              </div>
             </div>
           </div>
         </div>
