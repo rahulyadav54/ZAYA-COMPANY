@@ -78,19 +78,19 @@ export default function AiZayaMobileMockup({
         </button>
       </div>
 
-      {/* Realistic Mobile Phone Frame */}
+      {/* Realistic 6.7" Flagship Mobile Phone Frame */}
       <div
         className={`relative mx-auto w-full ${
-          compact ? 'max-w-[260px]' : 'max-w-[300px]'
-        } rounded-[2.2rem] bg-slate-950 p-2.5 shadow-2xl border-[3px] border-slate-800`}
+          compact ? 'max-w-[240px]' : 'max-w-[310px]'
+        } rounded-[2.5rem] bg-slate-950 p-2.5 shadow-2xl border-[3px] border-slate-800`}
       >
-        {/* Top Speaker Notch */}
-        <div className="mx-auto mb-1.5 h-1.5 w-14 rounded-full bg-slate-800" />
+        {/* Top Dynamic Island / Speaker */}
+        <div className="mx-auto mb-1.5 h-2 w-16 rounded-full bg-slate-800" />
 
-        {/* Screen Container */}
+        {/* Screen Container (6.7" tall aspect) */}
         <div
-          className={`relative overflow-hidden rounded-[1.7rem] bg-[#faf8f5] text-slate-900 flex flex-col justify-between ${
-            compact ? 'h-[360px]' : 'h-[470px]'
+          className={`relative overflow-hidden rounded-[2rem] bg-[#faf8f5] text-slate-900 flex flex-col justify-between ${
+            compact ? 'h-[430px]' : 'h-[590px]'
           }`}
         >
           {/* App Top Bar */}
@@ -199,24 +199,22 @@ export default function AiZayaMobileMockup({
               </div>
 
               {/* Continue Learning */}
-              {!compact && (
-                <div className="rounded-xl bg-white border border-slate-100 p-2 flex items-center justify-between shadow-2xs">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-emerald-400">
-                      <BookOpen className="w-3.5 h-3.5" />
-                    </div>
-                    <div>
-                      <div className="text-[9px] font-bold text-slate-900 leading-tight">
-                        Python Programming
-                      </div>
-                      <div className="text-[7.5px] text-slate-500">Enrolled · 1 Lesson</div>
-                    </div>
+              <div className="rounded-xl bg-white border border-slate-100 p-2.5 flex items-center justify-between shadow-2xs">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-emerald-400">
+                    <BookOpen className="w-3.5 h-3.5" />
                   </div>
-                  <div className="w-5 h-5 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center">
-                    <Play className="w-2.5 h-2.5 fill-current" />
+                  <div>
+                    <div className="text-[9.5px] font-bold text-slate-900 leading-tight">
+                      Python Programming
+                    </div>
+                    <div className="text-[8px] text-slate-500">Enrolled · 1 Lesson</div>
                   </div>
                 </div>
-              )}
+                <div className="w-5 h-5 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center">
+                  <Play className="w-2.5 h-2.5 fill-current" />
+                </div>
+              </div>
             </div>
           ) : (
             /* Voice Assistant Screen */

@@ -244,8 +244,8 @@ export default function PortfolioPage() {
                 {/* Visual Preview */}
                 {prod.id === 'ai-zaya' ? (
                   <div className="relative h-72 w-full bg-gradient-to-br from-slate-900 via-slate-800 to-red-950/60 overflow-hidden flex items-center justify-center p-3">
-                    <div className="scale-[0.62] origin-center">
-                      <AiZayaMobileMockup compact />
+                    <div className="scale-[0.43] origin-center">
+                      <AiZayaMobileMockup />
                     </div>
                     <div className="absolute top-3 right-3 z-10">
                       <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-100 border border-white/10">

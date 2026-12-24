@@ -368,8 +368,8 @@ export default function Home() {
 
           {/* Featured Spotlight Banner */}
           <article className="mb-10 grid overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl md:grid-cols-2">
-            <div className="relative min-h-64 bg-gradient-to-br from-slate-900 via-slate-800 to-red-950/60 py-8 px-4 flex items-center justify-center">
-              <AiZayaMobileMockup compact />
+            <div className="relative min-h-64 bg-gradient-to-br from-slate-900 via-slate-800 to-red-950/60 py-10 px-4 flex items-center justify-center">
+              <AiZayaMobileMockup />
             </div>
             <div className="flex flex-col justify-center p-7 sm:p-10">
               <p className="text-xs font-bold font-heading uppercase tracking-widest text-red-600 dark:text-red-400">
