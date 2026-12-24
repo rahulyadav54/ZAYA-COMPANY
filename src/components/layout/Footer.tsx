@@ -41,7 +41,7 @@ export default function Footer() {
     <div className="w-full">
       {/* Footer Top Highlight Strip (Template Pattern) */}
       <div
-        style={{ background: 'linear-gradient(90deg, #1e3a8a 0%, #2563eb 50%, #1e3a8a 100%)' }}
+        style={{ background: 'linear-gradient(90deg, #7f1d1d 0%, #dc2626 50%, #7f1d1d 100%)' }}
         className="py-5"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -54,15 +54,15 @@ export default function Footer() {
                 <h4 className="font-heading font-bold text-base sm:text-lg">
                   Ready to Build Your Next Digital Product?
                 </h4>
-                <p className="text-blue-100 text-xs sm:text-sm">
-                  Talk directly with our Bengaluru & Lalitpur engineering team.
+                <p className="text-red-100 text-xs sm:text-sm">
+                  Talk directly with our Bengaluru &amp; Lalitpur engineering team.
                 </p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="tel:+917033399183"
-                className="bg-white text-blue-700 font-heading font-bold px-5 py-2.5 rounded-lg hover:bg-blue-50 transition-all text-sm whitespace-nowrap flex items-center gap-2 shadow-lg"
+                className="bg-white text-red-600 font-heading font-bold px-5 py-2.5 rounded-lg hover:bg-red-50 transition-all text-sm whitespace-nowrap flex items-center gap-2 shadow-lg"
               >
                 <Phone className="w-4 h-4" />
                 +91 7033399183
@@ -91,7 +91,7 @@ export default function Footer() {
               </p>
               <Link
                 href="/contact"
-                className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold font-heading text-blue-400 transition hover:text-white"
+                className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold font-heading text-red-400 transition hover:text-white"
               >
                 Talk to our team <span aria-hidden="true">→</span>
               </Link>
@@ -107,7 +107,7 @@ export default function Footer() {
                   <li key={link.name}>
                     <Link
                       href={link.href}
-                      className="text-sm text-slate-400 transition-colors hover:text-blue-400"
+                      className="text-sm text-slate-400 transition-colors hover:text-red-400"
                     >
                       {link.name}
                     </Link>
@@ -126,7 +126,7 @@ export default function Footer() {
                   <li key={link.name}>
                     <Link
                       href={link.href}
-                      className="text-sm text-slate-400 transition-colors hover:text-blue-400"
+                      className="text-sm text-slate-400 transition-colors hover:text-red-400"
                     >
                       {link.name}
                     </Link>
@@ -142,7 +142,7 @@ export default function Footer() {
               </h4>
               <div className="space-y-4">
                 <div className="flex items-start space-x-3 text-sm text-slate-400">
-                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-blue-400" />
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
                   <span>
                     <strong className="text-slate-200">Headquarters:</strong> Bengaluru, Karnataka, India
                     <br />
@@ -150,13 +150,13 @@ export default function Footer() {
                   </span>
                 </div>
                 <div className="flex items-center space-x-3 text-sm text-slate-400">
-                  <Phone className="h-5 w-5 shrink-0 text-blue-400" />
+                  <Phone className="h-5 w-5 shrink-0 text-red-400" />
                   <a href="tel:+917033399183" className="hover:text-white transition">
                     +91 7033399183
                   </a>
                 </div>
                 <div className="flex items-start space-x-3 text-sm text-slate-400">
-                  <Mail className="mt-0.5 h-5 w-5 shrink-0 text-blue-400" />
+                  <Mail className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
                   <div className="space-y-1.5">
                     <p>
                       <span className="text-slate-500">General:</span>{' '}

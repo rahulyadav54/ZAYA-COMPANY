@@ -18,9 +18,9 @@ export default function TopPromoBanner() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 sm:gap-6">
             <span className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
-              <strong className="text-blue-400 font-heading">24/7 Support:</strong>
-              <a href="tel:+917033399183" className="inline-flex items-center gap-1 hover:text-blue-300 transition-colors">
+              <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+              <strong className="text-red-400 font-heading">24/7 Support:</strong>
+              <a href="tel:+917033399183" className="inline-flex items-center gap-1 hover:text-red-400 transition-colors">
                 <Phone className="h-3 w-3 hidden sm:inline" />
                 +91 7033399183
               </a>
@@ -28,7 +28,7 @@ export default function TopPromoBanner() {
             <span className="hidden md:flex items-center gap-2 text-slate-400">
               <span>|</span>
               <a href="mailto:zayacodehub@gmail.com" className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
-                <Mail className="h-3.5 w-3.5 text-blue-400" />
+                <Mail className="h-3.5 w-3.5 text-red-400" />
                 zayacodehub@gmail.com
               </a>
             </span>
@@ -37,7 +37,7 @@ export default function TopPromoBanner() {
           <div className="hidden sm:flex items-center gap-4 text-slate-400 text-xs">
             <span>Bengaluru HQ · Lalitpur Office</span>
             <span>|</span>
-            <Link href="/careers" className="text-blue-400 hover:text-blue-300 font-medium transition-colors">
+            <Link href="/careers" className="text-red-400 hover:text-red-300 font-medium transition-colors">
               Internships Open →
             </Link>
           </div>

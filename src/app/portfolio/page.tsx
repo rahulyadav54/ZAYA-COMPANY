@@ -198,12 +198,12 @@ export default function PortfolioPage() {
       <section className="subpage-hero py-16 sm:py-24 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <div className="hero-badge mb-6">
-            <span className="w-2 h-2 rounded-full bg-blue-400" />
+            <span className="w-2 h-2 rounded-full bg-red-500" />
             <span>PRODUCT PORTFOLIO</span>
           </div>
 
           <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6">
-            Our <span className="text-blue-400">Products &amp; Projects</span>
+            Our <span className="text-red-400">Products &amp; Projects</span>
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Explore our flagship software products and digital solutions across Artificial Intelligence, Healthcare, Education, Public Safety, and E-commerce developed by <strong>ZAYA CODE HUB</strong>.
@@ -217,7 +217,7 @@ export default function PortfolioPage() {
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold font-heading transition-all ${
                   activeCategory === cat
-                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
+                    ? 'bg-red-600 text-white shadow-lg shadow-red-600/30'
                     : 'bg-white/10 text-slate-200 border border-white/15 hover:bg-white/20'
                 }`}
               >

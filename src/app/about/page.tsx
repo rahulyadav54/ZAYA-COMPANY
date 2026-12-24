@@ -81,12 +81,12 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
             <div className="hero-badge mb-6">
-              <span className="w-2 h-2 rounded-full bg-blue-400" />
+              <span className="w-2 h-2 rounded-full bg-red-500" />
               <span>ABOUT ZAYA CODE HUB</span>
             </div>
 
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
-              IT Company Headquartered in <span className="text-blue-400">Bengaluru, India</span>
+              IT Company Headquartered in <span className="text-red-400">Bengaluru, India</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-slate-300 leading-relaxed mb-10">

@@ -131,18 +131,18 @@ export default function CareersPage() {
       <section className="subpage-hero py-20 sm:py-24 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <div className="hero-badge mb-6">
-            <Sparkles className="h-4 w-4 text-cyan-400" />
+            <Sparkles className="h-4 w-4 text-red-400" />
             <span>INTERNSHIPS &amp; CAREER OPPORTUNITIES</span>
           </div>
 
           <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6">
-            Join the <span className="text-blue-400">Future</span> of Tech
+            Join the <span className="text-red-400">Future</span> of Tech
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
             We are looking for passionate individuals who want to learn, grow, and build real-world products. Click on any internship below to view complete responsibilities and requirements.
           </p>
           <p className="mt-5 text-sm text-slate-300">
-            Questions about applying? <a href="mailto:hr@zayacodehub.in" className="font-semibold text-blue-400 hover:underline">Contact HR at hr@zayacodehub.in</a>
+            Questions about applying? <a href="mailto:hr@zayacodehub.in" className="font-semibold text-red-400 hover:underline">Contact HR at hr@zayacodehub.in</a>
           </p>
         </div>
       </section>

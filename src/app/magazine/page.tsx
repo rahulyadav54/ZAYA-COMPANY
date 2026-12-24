@@ -48,7 +48,7 @@ export default function MagazinePage() {
             animate={{ opacity: 1, y: 0 }}
             className="hero-badge mb-6"
           >
-            <Newspaper className="h-4 w-4 text-blue-400" />
+            <Newspaper className="h-4 w-4 text-red-400" />
             <span>ZAYA CODE HUB MAGAZINE</span>
           </motion.div>
           <motion.h1 
@@ -57,7 +57,7 @@ export default function MagazinePage() {
             transition={{ delay: 0.1 }}
             className="font-heading text-4xl lg:text-6xl font-extrabold text-white mb-6"
           >
-            Latest News &amp; <span className="text-blue-400">Insights</span>
+            Latest News &amp; <span className="text-red-400">Insights</span>
           </motion.h1>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}

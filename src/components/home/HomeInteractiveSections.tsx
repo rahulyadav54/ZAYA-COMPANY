@@ -279,7 +279,7 @@ export function TestimonialsSection() {
             type="button"
             onClick={prev}
             aria-label="Previous testimonials"
-            className="w-10 h-10 rounded-full border-2 border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400 flex items-center justify-center hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white transition-all"
+            className="w-10 h-10 rounded-full border-2 border-red-600 text-red-600 dark:border-red-400 dark:text-red-400 flex items-center justify-center hover:bg-red-600 hover:text-white dark:hover:bg-red-600 dark:hover:text-white transition-all"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -291,7 +291,7 @@ export function TestimonialsSection() {
                 aria-label={`Slide ${idx + 1}`}
                 onClick={() => setStartIndex(idx)}
                 className={`h-2.5 rounded-full transition-all ${
-                  startIndex === idx ? 'w-7 bg-blue-600' : 'w-2.5 bg-slate-300 dark:bg-slate-700'
+                  startIndex === idx ? 'w-7 bg-red-600' : 'w-2.5 bg-slate-300 dark:bg-slate-700'
                 }`}
               />
             ))}
@@ -300,7 +300,7 @@ export function TestimonialsSection() {
             type="button"
             onClick={next}
             aria-label="Next testimonials"
-            className="w-10 h-10 rounded-full border-2 border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400 flex items-center justify-center hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white transition-all"
+            className="w-10 h-10 rounded-full border-2 border-red-600 text-red-600 dark:border-red-400 dark:text-red-400 flex items-center justify-center hover:bg-red-600 hover:text-white dark:hover:bg-red-600 dark:hover:text-white transition-all"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -364,11 +364,11 @@ export function FaqSection() {
                 <button
                   type="button"
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="w-full py-5 flex items-center justify-between text-left font-heading font-semibold text-base text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                  className="w-full py-5 flex items-center justify-between text-left font-heading font-semibold text-base text-slate-900 dark:text-white hover:text-red-600 dark:hover:text-red-400 transition-colors"
                 >
                   <span>{item.q}</span>
                   <Plus
-                    className={`w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 transition-transform duration-300 ${
+                    className={`w-5 h-5 text-red-600 dark:text-red-400 shrink-0 transition-transform duration-300 ${
                       isOpen ? 'rotate-45' : ''
                     }`}
                   />
@@ -402,9 +402,9 @@ export function NewsletterSection() {
   };
 
   return (
-    <section className="py-16 bg-blue-50 dark:bg-slate-800/70">
+    <section className="py-16 bg-red-50 dark:bg-slate-800/70">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+        <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
           <Mail className="w-6 h-6 text-white" />
         </div>
         <h3 className="font-heading font-bold text-2xl lg:text-3xl text-slate-900 dark:text-white mb-3">

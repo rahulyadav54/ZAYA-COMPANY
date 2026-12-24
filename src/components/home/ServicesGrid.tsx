@@ -9,7 +9,7 @@ const services = [
     title: 'Web Platforms & SaaS',
     description: 'Fast, responsive websites, web applications, and cloud dashboards engineered for performance and scale.',
     icon: Globe,
-    iconBg: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 group-hover:bg-blue-600',
+    iconBg: 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 group-hover:bg-red-600',
   },
   {
     title: 'Mobile Applications',
@@ -83,7 +83,7 @@ export default function ServicesGrid() {
               </p>
               <Link
                 href="/services"
-                className="mt-4 inline-flex items-center gap-1.5 text-blue-600 dark:text-blue-400 text-sm font-semibold font-heading hover:gap-2.5 transition-all"
+                className="mt-4 inline-flex items-center gap-1.5 text-red-600 dark:text-red-400 text-sm font-semibold font-heading hover:gap-2.5 transition-all"
               >
                 Learn More <ArrowRight className="w-4 h-4" />
               </Link>

@@ -26,7 +26,7 @@ export default function TeamSection() {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-20">
           {/* Left: CEO Portrait Card */}
           <div className="relative">
-            <div className="bg-gradient-to-br from-blue-600 to-slate-900 rounded-3xl p-1 shadow-2xl max-w-md mx-auto lg:mx-0">
+            <div className="bg-gradient-to-br from-red-600 to-slate-800 rounded-3xl p-1 shadow-2xl max-w-md mx-auto lg:mx-0">
               <div className="bg-white dark:bg-slate-900 rounded-[22px] p-6 sm:p-8 text-center">
                 <div className="relative w-full aspect-[4/3.6] rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800">
                   <Image
@@ -41,7 +41,7 @@ export default function TeamSection() {
                   <div className="font-heading font-bold text-xl text-slate-900 dark:text-white">
                     Rahul Kumar Yadav
                   </div>
-                  <div className="text-blue-600 dark:text-blue-400 font-semibold text-sm mt-0.5">
+                  <div className="text-red-600 dark:text-red-400 font-semibold text-sm mt-0.5">
                     CEO &amp; Founder, ZAYA CODE HUB
                   </div>
                 </div>
@@ -51,8 +51,8 @@ export default function TeamSection() {
             {/* Floating Badge */}
             <div className="hidden sm:block absolute -bottom-5 right-4 lg:-right-2 bg-white dark:bg-slate-800 rounded-xl p-4 shadow-xl border border-slate-100 dark:border-slate-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/40 rounded-full flex items-center justify-center">
-                  <Award className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <div className="w-10 h-10 bg-red-100 dark:bg-red-900/40 rounded-full flex items-center justify-center">
+                  <Award className="w-5 h-5 text-red-600 dark:text-red-400" />
                 </div>
                 <div>
                   <div className="font-heading font-bold text-sm text-slate-900 dark:text-white">
@@ -81,19 +81,19 @@ export default function TeamSection() {
 
             <div className="grid grid-cols-2 gap-4 mb-8">
               <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700">
-                <div className="font-heading font-bold text-2xl text-blue-600 dark:text-blue-400">6+</div>
+                <div className="font-heading font-bold text-2xl text-red-600 dark:text-red-400">6+</div>
                 <div className="text-sm text-slate-500 dark:text-slate-400">Flagship Products</div>
               </div>
               <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700">
-                <div className="font-heading font-bold text-2xl text-blue-600 dark:text-blue-400">50+</div>
+                <div className="font-heading font-bold text-2xl text-red-600 dark:text-red-400">50+</div>
                 <div className="text-sm text-slate-500 dark:text-slate-400">AI Voice Languages</div>
               </div>
               <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700">
-                <div className="font-heading font-bold text-2xl text-blue-600 dark:text-blue-400">2 Hubs</div>
+                <div className="font-heading font-bold text-2xl text-red-600 dark:text-red-400">2 Hubs</div>
                 <div className="text-sm text-slate-500 dark:text-slate-400">Bengaluru &amp; Lalitpur</div>
               </div>
               <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700">
-                <div className="font-heading font-bold text-2xl text-blue-600 dark:text-blue-400">100%</div>
+                <div className="font-heading font-bold text-2xl text-red-600 dark:text-red-400">100%</div>
                 <div className="text-sm text-slate-500 dark:text-slate-400">Verifiable Credentials</div>
               </div>
             </div>
@@ -101,8 +101,8 @@ export default function TeamSection() {
             <div className="space-y-3 mb-8">
               {highlights.map((item) => (
                 <div key={item} className="flex items-center gap-3">
-                  <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/40 rounded-full flex items-center justify-center shrink-0">
-                    <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <div className="w-6 h-6 bg-red-100 dark:bg-red-900/40 rounded-full flex items-center justify-center shrink-0">
+                    <Check className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
                   </div>
                   <span className="text-slate-700 dark:text-slate-300 text-sm">{item}</span>
                 </div>
@@ -126,7 +126,7 @@ export default function TeamSection() {
         <div className="pt-8 border-t border-slate-200 dark:border-slate-700">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 font-heading">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-600 dark:text-red-400 font-heading">
                 Leadership &amp; Core Team
               </p>
               <h3 className="font-heading font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white mt-1">
@@ -135,7 +135,7 @@ export default function TeamSection() {
             </div>
             <Link
               href="/careers"
-              className="inline-flex items-center gap-2 text-sm font-semibold font-heading text-blue-600 dark:text-blue-400 hover:underline"
+              className="inline-flex items-center gap-2 text-sm font-semibold font-heading text-red-600 dark:text-red-400 hover:underline"
             >
               Join our growing team <ArrowRight className="w-4 h-4" />
             </Link>
@@ -145,7 +145,7 @@ export default function TeamSection() {
             {teamMembers.map((member) => (
               <li
                 key={member.name}
-                className="flex items-center gap-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 transition-all"
+                className="flex items-center gap-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-red-300 dark:hover:border-red-700 transition-all"
               >
                 <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
                   <Image src={member.image} alt={member.name} fill sizes="64px" className="object-cover" />

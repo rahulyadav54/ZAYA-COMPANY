@@ -51,8 +51,8 @@ const products = [
     image: '/images/ai-zaya-app.png',
     icon: Bot,
     featured: true,
-    gradient: 'from-blue-600 to-indigo-800',
-    iconBg: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400',
+    gradient: 'from-red-600 to-red-800',
+    iconBg: 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400',
     shortDesc:
       'AI-powered intelligent assistant featuring 50+ language voice interaction, study support, writing assistance, and Brain Game Assistant.',
     meta: '50+ Languages · Voice & Study AI',
@@ -163,7 +163,7 @@ export default function Home() {
       <Hero />
 
       {/* 2. HIGHLIGHT ACTION BANNER */}
-      <div className="bg-blue-600 py-4">
+      <div className="bg-red-600 py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3 text-white">
@@ -171,13 +171,13 @@ export default function Home() {
               <span className="font-heading font-semibold text-base">
                 Need Custom Software, Mobile Apps, or AI Automation?
               </span>
-              <span className="text-blue-100 text-sm hidden md:block">
+              <span className="text-red-200 text-sm hidden md:block">
                 Our Bengaluru &amp; Lalitpur engineering teams are ready to help.
               </span>
             </div>
             <a
               href="tel:+917033399183"
-              className="bg-white text-blue-700 font-heading font-bold px-6 py-2.5 rounded-lg hover:bg-blue-50 transition-all text-sm whitespace-nowrap flex items-center gap-2 shadow"
+              className="bg-white text-red-600 font-heading font-bold px-6 py-2.5 rounded-lg hover:bg-red-50 transition-all text-sm whitespace-nowrap flex items-center gap-2 shadow"
             >
               <PhoneCall className="w-4 h-4" />
               Call +91 7033399183
@@ -199,7 +199,7 @@ export default function Home() {
       <section className="section-padding bg-gradient-to-br from-slate-900 to-slate-800 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <span className="inline-flex items-center gap-2 bg-blue-600/20 text-blue-300 text-xs font-bold font-heading px-4 py-2 rounded-full uppercase tracking-wide mb-4">
+            <span className="inline-flex items-center gap-2 bg-red-600/20 text-red-400 text-xs font-bold font-heading px-4 py-2 rounded-full uppercase tracking-wide mb-4">
               <Star className="w-3.5 h-3.5" />
               Why Choose Us
             </span>
@@ -213,8 +213,8 @@ export default function Home() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all hover:-translate-y-1 text-center">
-              <div className="w-14 h-14 bg-blue-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Users className="w-7 h-7 text-blue-400" />
+              <div className="w-14 h-14 bg-red-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users className="w-7 h-7 text-red-400" />
               </div>
               <h3 className="font-heading font-semibold text-lg mb-2">Dedicated Engineers</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
@@ -256,24 +256,24 @@ export default function Home() {
       </section>
 
       {/* 7. STATS BAND */}
-      <section className="bg-blue-600 py-14">
+      <section className="bg-red-600 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4">
             <div className="stat-item">
               <div className="font-heading font-black text-4xl lg:text-5xl text-white">6+</div>
-              <div className="text-blue-100 text-sm mt-1">Flagship Products Live</div>
+              <div className="text-red-200 text-sm mt-1">Flagship Products Live</div>
             </div>
             <div className="stat-item">
               <div className="font-heading font-black text-4xl lg:text-5xl text-white">50+</div>
-              <div className="text-blue-100 text-sm mt-1">AI Voice Languages</div>
+              <div className="text-red-200 text-sm mt-1">AI Voice Languages</div>
             </div>
             <div className="stat-item">
               <div className="font-heading font-black text-4xl lg:text-5xl text-white">98%</div>
-              <div className="text-blue-100 text-sm mt-1">Client Satisfaction</div>
+              <div className="text-red-200 text-sm mt-1">Client Satisfaction</div>
             </div>
             <div className="stat-item">
               <div className="font-heading font-black text-4xl lg:text-5xl text-white">24/7</div>
-              <div className="text-blue-100 text-sm mt-1">Support &amp; Learning Portal</div>
+              <div className="text-red-200 text-sm mt-1">Support &amp; Learning Portal</div>
             </div>
           </div>
         </div>
@@ -296,10 +296,10 @@ export default function Home() {
           </div>
 
           <div className="relative">
-            <div className="hidden lg:block absolute top-10 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-blue-200 via-blue-600 to-blue-200 dark:from-blue-900 dark:via-blue-500 dark:to-blue-900" />
+            <div className="hidden lg:block absolute top-10 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-red-200 via-red-500 to-red-200 dark:from-red-900 dark:via-red-500 dark:to-red-900" />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               <div className="text-center relative zaya-card">
-                <div className="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-600/25 relative z-10">
+                <div className="w-20 h-20 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-red-600/25 relative z-10">
                   <ClipboardList className="w-9 h-9 text-white" />
                 </div>
                 <div className="font-heading font-bold text-base text-slate-900 dark:text-white mb-2">
@@ -311,7 +311,7 @@ export default function Home() {
               </div>
 
               <div className="text-center relative zaya-card">
-                <div className="w-20 h-20 bg-slate-800 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg relative z-10">
+                <div className="w-20 h-20 bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg relative z-10">
                   <Compass className="w-9 h-9 text-white" />
                 </div>
                 <div className="font-heading font-bold text-base text-slate-900 dark:text-white mb-2">
@@ -323,7 +323,7 @@ export default function Home() {
               </div>
 
               <div className="text-center relative zaya-card">
-                <div className="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-600/25 relative z-10">
+                <div className="w-20 h-20 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-red-600/25 relative z-10">
                   <Code2 className="w-9 h-9 text-white" />
                 </div>
                 <div className="font-heading font-bold text-base text-slate-900 dark:text-white mb-2">
@@ -378,7 +378,7 @@ export default function Home() {
               />
             </div>
             <div className="flex flex-col justify-center p-7 sm:p-10">
-              <p className="text-xs font-bold font-heading uppercase tracking-widest text-blue-600 dark:text-blue-400">
+              <p className="text-xs font-bold font-heading uppercase tracking-widest text-red-600 dark:text-red-400">
                 Featured Product · AI &amp; Productivity
               </p>
               <h3 className="mt-2 font-heading text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
@@ -407,10 +407,10 @@ export default function Home() {
                   href={prod.href}
                   className={`dept-card bg-gradient-to-br ${prod.gradient} text-white p-7 shadow-lg block`}
                 >
-                  <prod.icon className="w-10 h-10 mb-4 opacity-90 text-blue-200" />
+                  <prod.icon className="w-10 h-10 mb-4 opacity-90 text-red-200" />
                   <h3 className="font-heading font-bold text-xl mb-2">{prod.name}</h3>
-                  <p className="text-blue-100/90 text-sm leading-relaxed">{prod.shortDesc}</p>
-                  <div className="mt-4 text-xs text-cyan-300 font-semibold font-heading">
+                  <p className="text-red-100/90 text-sm leading-relaxed">{prod.shortDesc}</p>
+                  <div className="mt-4 text-xs text-red-200 font-semibold font-heading">
                     {prod.meta} →
                   </div>
                 </Link>
@@ -429,7 +429,7 @@ export default function Home() {
                   <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
                     {prod.shortDesc}
                   </p>
-                  <div className="mt-4 text-xs text-blue-600 dark:text-blue-400 font-semibold font-heading">
+                  <div className="mt-4 text-xs text-red-600 dark:text-red-400 font-semibold font-heading">
                     {prod.meta} →
                   </div>
                 </Link>
@@ -493,7 +493,7 @@ export default function Home() {
                 <div className="px-6 pb-6">
                   <Link
                     href="/magazine"
-                    className="text-blue-600 dark:text-blue-400 text-sm font-semibold font-heading inline-flex items-center gap-1.5 hover:gap-2.5 transition-all"
+                    className="text-red-600 dark:text-red-400 text-sm font-semibold font-heading inline-flex items-center gap-1.5 hover:gap-2.5 transition-all"
                   >
                     Read in Magazine <ArrowRight className="w-4 h-4" />
                   </Link>
@@ -517,10 +517,10 @@ export default function Home() {
       {/* 13. CAREERS & INTERNSHIPS CTA */}
       <section
         className="section-padding text-white"
-        style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1d4ed8 100%)' }}
+        style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #dc2626 100%)' }}
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold font-heading px-4 py-2 rounded-full uppercase tracking-wide mb-6">
+          <div className="inline-flex items-center gap-2 bg-red-600/20 border border-red-400/30 text-red-300 text-xs font-bold font-heading px-4 py-2 rounded-full uppercase tracking-wide mb-6">
             <Sparkles className="w-3.5 h-3.5" />
             Careers &amp; Internships
           </div>
@@ -562,13 +562,13 @@ export default function Home() {
 
           <div className="grid lg:grid-cols-3 gap-6">
             <div className="zaya-card text-center">
-              <div className="w-14 h-14 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                <PhoneCall className="w-7 h-7 text-blue-600 dark:text-blue-400" />
+              <div className="w-14 h-14 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <PhoneCall className="w-7 h-7 text-red-600 dark:text-red-400" />
               </div>
               <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white mb-2">
                 Direct Phone &amp; WhatsApp
               </h3>
-              <a href="tel:+917033399183" className="text-blue-600 dark:text-blue-400 font-bold text-lg font-heading">
+              <a href="tel:+917033399183" className="text-red-600 dark:text-red-400 font-bold text-lg font-heading">
                 +91 7033399183
               </a>
               <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
@@ -608,7 +608,7 @@ export default function Home() {
                   Saturday: <strong>10:00 AM – 4:00 PM</strong>
                 </div>
                 <div>
-                  HR &amp; Careers: <strong className="text-blue-600 dark:text-blue-400">hr@zayacodehub.in</strong>
+                  HR &amp; Careers: <strong className="text-red-600 dark:text-red-400">hr@zayacodehub.in</strong>
                 </div>
               </div>
             </div>

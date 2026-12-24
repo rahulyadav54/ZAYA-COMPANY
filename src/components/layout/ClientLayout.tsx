@@ -50,8 +50,8 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
             : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
         style={{
-          background: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)',
-          boxShadow: '0 4px 20px rgba(37, 99, 235, 0.45)',
+          background: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)',
+          boxShadow: '0 4px 20px rgba(220, 38, 38, 0.45)',
         }}
       >
         <ArrowUp className="w-5 h-5" />

@@ -165,8 +165,8 @@ export default function Navbar() {
                     className={cn(
                       'nav-link text-sm py-1 flex items-center gap-1',
                       isActive
-                        ? 'active text-blue-600 dark:text-blue-400'
-                        : 'text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400'
+                        ? 'active text-red-600 dark:text-red-400'
+                        : 'text-slate-700 dark:text-slate-200 hover:text-red-600 dark:hover:text-red-400'
                     )}
                   >
                     {link.name}
@@ -193,7 +193,7 @@ export default function Navbar() {
                             className={cn(
                               'block px-4 py-3 rounded-xl transition-colors',
                               pathname === item.href
-                                ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'
+                                ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
                                 : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                             )}
                           >
@@ -215,7 +215,7 @@ export default function Navbar() {
             {user ? (
               <Link
                 href={`/${role}`}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold font-heading hover:border-blue-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold font-heading hover:border-red-600 hover:text-red-600 dark:hover:text-red-400 transition-colors"
               >
                 <UserIcon className="h-4 w-4" />
                 Dashboard
@@ -223,7 +223,7 @@ export default function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold font-heading hover:border-blue-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold font-heading hover:border-red-600 hover:text-red-600 dark:hover:text-red-400 transition-colors"
               >
                 Portal Login
               </Link>
@@ -265,7 +265,7 @@ export default function Navbar() {
                       className={cn(
                         'font-heading text-sm font-medium py-2.5 px-4 rounded-lg transition-all flex items-center justify-between',
                         pathname === link.href
-                          ? 'bg-blue-600/20 text-blue-400'
+                          ? 'bg-red-600/20 text-red-400'
                           : 'text-slate-200 hover:bg-white/5'
                       )}
                     >
@@ -288,7 +288,7 @@ export default function Navbar() {
                             className={cn(
                               'block text-sm py-2 px-3 rounded-lg transition-colors',
                               pathname === item.href
-                                ? 'text-blue-400 font-medium'
+                                ? 'text-red-400 font-medium'
                                 : 'text-slate-400 hover:text-white'
                             )}
                           >

@@ -57,11 +57,11 @@ export default function ServicesPage() {
       <section className="subpage-hero py-20 sm:py-24 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <div className="hero-badge mb-6">
-            <span className="w-2 h-2 rounded-full bg-blue-400" />
+            <span className="w-2 h-2 rounded-full bg-red-500" />
             <span>OUR ENGINEERING SERVICES</span>
           </div>
           <h1 className="font-heading text-4xl lg:text-6xl font-extrabold text-white mb-6">
-            Software Development Services in <span className="text-blue-400">India &amp; Nepal</span>
+            Software Development Services in <span className="text-red-400">India &amp; Nepal</span>
           </h1>
           <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto">
             From our Bengaluru headquarters and Lalitpur office, ZAYA CODE HUB builds websites, mobile apps, AI solutions, and custom software for businesses, schools, and organizations in India and Nepal.

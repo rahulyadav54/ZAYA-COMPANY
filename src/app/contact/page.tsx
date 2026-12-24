@@ -46,11 +46,11 @@ export default function ContactPage() {
       <section className="subpage-hero py-20 sm:py-24 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <div className="hero-badge mb-6">
-            <span className="w-2 h-2 rounded-full bg-blue-400" />
+            <span className="w-2 h-2 rounded-full bg-red-500" />
             <span>GET IN TOUCH</span>
           </div>
           <h1 className="font-heading text-4xl lg:text-6xl font-extrabold text-white mb-6">
-            Contact Our <span className="text-blue-400">Bengaluru &amp; Nepal Offices</span>
+            Contact Our <span className="text-red-400">Bengaluru &amp; Nepal Offices</span>
           </h1>
           <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto">
             ZAYA CODE HUB is headquartered in Bengaluru, India, with an office in Lalitpur, Nepal. Contact us about software, apps, AI projects, and partnerships.
