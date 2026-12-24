@@ -15,7 +15,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
       <div className="text-center">
-        <Loader2 className="h-10 w-10 animate-spin text-blue-600 mx-auto mb-4" />
+        <Loader2 className="h-10 w-10 animate-spin text-red-600 mx-auto mb-4" />
         <p className="text-slate-500 font-bold">Redirecting to login...</p>
       </div>
     </div>

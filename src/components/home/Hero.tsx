@@ -1,19 +1,14 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Bot,
   CalendarPlus,
-  CheckCircle2,
   Compass,
   Cpu,
-  Globe,
-  Layers,
   MapPin,
   Rocket,
   ShieldCheck,
-  Smartphone,
   Sparkles,
-  Terminal,
 } from 'lucide-react';
 
 export default function Hero() {
@@ -95,119 +90,37 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Right: Cohesive Engineering & Product Showcase Card */}
+          {/* Right: Office Space Photo Showcase */}
           <div className="flex justify-center relative py-4">
-            <div className="relative w-full max-w-md lg:max-w-lg">
-              {/* Ambient Glow */}
-              <div className="absolute -inset-3 rounded-3xl bg-gradient-to-br from-red-600/25 via-slate-700/20 to-slate-900/60 blur-2xl pointer-events-none" />
-
-              {/* Main Card */}
-              <div className="animate-float-slow relative rounded-3xl bg-slate-900/95 backdrop-blur-xl border border-white/15 shadow-2xl p-6 sm:p-7">
-                {/* Window Bar */}
-                <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-red-500" />
-                    <span className="w-3 h-3 rounded-full bg-amber-400" />
-                    <span className="w-3 h-3 rounded-full bg-emerald-400" />
-                    <span className="ml-2 font-mono text-xs text-slate-400 flex items-center gap-1.5">
-                      <Terminal className="w-3.5 h-3.5 text-red-400" />
-                      zaya-platform.ts
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 font-heading">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Production Ready
-                  </span>
-                </div>
-
-                {/* Code Block */}
-                <div className="rounded-2xl bg-slate-950/90 border border-white/10 p-4 font-mono text-xs leading-relaxed mb-5 overflow-x-auto">
-                  <div className="text-slate-500">{'// ZAYA CODE HUB Engineering Stack'}</div>
-                  <div className="mt-1">
-                    <span className="text-red-400">const</span>{' '}
-                    <span className="text-sky-300">zayaSolution</span>{' '}
-                    <span className="text-slate-400">=</span>{' '}
-                    <span className="text-amber-300">buildProduct</span>
-                    <span className="text-slate-300">({'{'}</span>
-                  </div>
-                  <div className="pl-4 text-slate-300">
-                    stack: <span className="text-emerald-300">[&apos;Next.js&apos;, &apos;Mobile&apos;, &apos;AI ZAYA&apos;, &apos;Cloud&apos;]</span>,
-                  </div>
-                  <div className="pl-4 text-slate-300">
-                    hubs: <span className="text-emerald-300">[&apos;Bengaluru&apos;, &apos;Lalitpur&apos;]</span>,
-                  </div>
-                  <div className="pl-4 text-slate-300">
-                    quality: <span className="text-red-300">&apos;Enterprise Grade&apos;</span>
-                  </div>
-                  <div className="text-slate-300">{'});'}</div>
-                </div>
-
-                {/* 2x2 Capability Grid */}
-                <div className="grid grid-cols-2 gap-3 mb-5">
-                  <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 hover:bg-white/10 transition">
-                    <div className="flex items-center gap-2.5 mb-1">
-                      <div className="w-8 h-8 rounded-lg bg-red-600/20 flex items-center justify-center">
-                        <Bot className="w-4 h-4 text-red-400" />
-                      </div>
-                      <span className="font-heading font-semibold text-sm text-white">AI ZAYA</span>
-                    </div>
-                    <p className="text-[11px] text-slate-400">50+ Voice Languages</p>
-                  </div>
-
-                  <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 hover:bg-white/10 transition">
-                    <div className="flex items-center gap-2.5 mb-1">
-                      <div className="w-8 h-8 rounded-lg bg-sky-500/20 flex items-center justify-center">
-                        <Globe className="w-4 h-4 text-sky-400" />
-                      </div>
-                      <span className="font-heading font-semibold text-sm text-white">Web &amp; SaaS</span>
-                    </div>
-                    <p className="text-[11px] text-slate-400">Fast Cloud Apps</p>
-                  </div>
-
-                  <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 hover:bg-white/10 transition">
-                    <div className="flex items-center gap-2.5 mb-1">
-                      <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center">
-                        <Smartphone className="w-4 h-4 text-emerald-400" />
-                      </div>
-                      <span className="font-heading font-semibold text-sm text-white">Mobile Apps</span>
-                    </div>
-                    <p className="text-[11px] text-slate-400">Android &amp; Native</p>
-                  </div>
-
-                  <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 hover:bg-white/10 transition">
-                    <div className="flex items-center gap-2.5 mb-1">
-                      <div className="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center">
-                        <Layers className="w-4 h-4 text-amber-400" />
-                      </div>
-                      <span className="font-heading font-semibold text-sm text-white">Custom ERP</span>
-                    </div>
-                    <p className="text-[11px] text-slate-400">School &amp; Health Tech</p>
-                  </div>
-                </div>
-
-                {/* Bottom Bar */}
-                <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                  <div className="flex items-center gap-2 text-xs text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Ideas Become Products</span>
-                  </div>
-                  <Link
-                    href="/portfolio"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold font-heading text-white bg-red-600 hover:bg-red-500 px-3.5 py-2 rounded-lg transition"
-                  >
-                    View Portfolio <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+            <div className="relative">
+              <div className="animate-float-slow relative w-80 h-80 sm:w-96 sm:h-96 xl:w-[420px] xl:h-[420px] bg-gradient-to-br from-red-600/20 to-slate-600/20 rounded-3xl border border-white/15 shadow-2xl overflow-hidden">
+                <Image
+                  src="/images/office-workspace.jpg"
+                  alt="ZAYA CODE HUB modern software engineering office space"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 420px"
+                  className="object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-red-400 font-heading">
+                    ZAYA CODE HUB Workspace
+                  </p>
+                  <p className="text-base sm:text-lg font-bold text-white font-heading mt-0.5">
+                    Bengaluru HQ · Lalitpur Office
+                  </p>
                 </div>
               </div>
 
               {/* Floating Info Card Top Left */}
-              <div className="hidden sm:block absolute -top-5 -left-6 bg-white dark:bg-slate-800 rounded-xl px-4 py-3 shadow-xl border border-slate-100 dark:border-slate-700 z-20">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-red-100 dark:bg-red-900/40 rounded-full flex items-center justify-center">
+              <div className="hidden sm:block absolute -top-6 -left-10 bg-white dark:bg-slate-800 rounded-xl px-4 py-3 shadow-xl border border-slate-100 dark:border-slate-700 z-20">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 bg-red-100 dark:bg-red-900/40 rounded-full flex items-center justify-center">
                     <Rocket className="w-4 h-4 text-red-600 dark:text-red-400" />
                   </div>
                   <div>
-                    <div className="font-heading font-bold text-sm text-slate-900 dark:text-white">
+                    <div className="font-heading font-bold text-sm text-slate-800 dark:text-white">
                       End-to-End Delivery
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -217,14 +130,14 @@ export default function Hero() {
                 </div>
               </div>
 
-              {/* Floating Info Card Bottom Left (cleanly separated from bottom-right CTA) */}
-              <div className="hidden sm:block absolute -bottom-5 -left-6 bg-white dark:bg-slate-800 rounded-xl px-4 py-3 shadow-xl border border-slate-100 dark:border-slate-700 z-20">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-emerald-100 dark:bg-emerald-900/40 rounded-full flex items-center justify-center">
+              {/* Floating Info Card Bottom Right */}
+              <div className="hidden sm:block absolute -bottom-4 -right-8 bg-white dark:bg-slate-800 rounded-xl px-4 py-3 shadow-xl border border-slate-100 dark:border-slate-700 z-20">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-900/40 rounded-full flex items-center justify-center">
                     <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <div>
-                    <div className="font-heading font-bold text-sm text-slate-900 dark:text-white">
+                    <div className="font-heading font-bold text-sm text-slate-800 dark:text-white">
                       Free Discovery Call
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">

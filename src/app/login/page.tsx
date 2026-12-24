@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Code2, Lock, Mail, Loader2, ArrowRight, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
@@ -203,13 +204,21 @@ function LoginForm() {
     <div className="min-h-screen flex w-full bg-white dark:bg-slate-950">
       
       {/* Left Branding Pane (Hidden on mobile) */}
-      <div className="hidden lg:flex flex-1 flex-col justify-between bg-[#002855] text-white p-12 relative overflow-hidden">
-        {/* Decorative Background Elements */}
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-          <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] rounded-full bg-blue-500/20 blur-[120px]" />
-          <div className="absolute top-[60%] -right-[10%] w-[60%] h-[60%] rounded-full bg-indigo-500/20 blur-[120px]" />
-          {/* Subtle Grid Pattern */}
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+CiAgPHBhdGggZD0iTTAgMGg0MHY0MEgwVjB6bTIwIDIwaDIwdjIwSDIweiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjAyIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz4KPC9zdmc+')] opacity-20" />
+      <div
+        className="hidden lg:flex flex-1 flex-col justify-between text-white p-12 relative overflow-hidden"
+        style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #dc2626 100%)' }}
+      >
+        {/* Office Space Background Photo + Overlay */}
+        <div className="absolute inset-0 pointer-events-none">
+          <Image
+            src="/images/office-workspace.jpg"
+            alt="ZAYA CODE HUB Office Workspace"
+            fill
+            priority
+            sizes="50vw"
+            className="object-cover object-center opacity-25 mix-blend-luminosity"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/65 to-slate-950/80" />
         </div>
 
         <div className="relative z-10">
@@ -217,18 +226,20 @@ function LoginForm() {
         </div>
 
         <div className="relative z-10 max-w-lg">
-          <h1 className="text-5xl font-semibold mb-6 leading-tight">Secure Access to Your Workspace</h1>
-          <p className="text-lg text-blue-100/80 leading-relaxed mb-8">
+          <h1 className="font-heading text-5xl font-bold mb-6 leading-tight">
+            Secure Access to Your <span className="text-red-400">Workspace</span>
+          </h1>
+          <p className="text-lg text-slate-300 leading-relaxed mb-8">
             Manage your internships, track project progress, and access verified certificates all in one centralized hub.
           </p>
-          <div className="flex items-center gap-4 text-sm font-medium tracking-widest uppercase text-blue-300">
-             <div className="w-12 h-[2px] bg-blue-500" />
-             Internship Portal
+          <div className="flex items-center gap-4 text-sm font-semibold font-heading tracking-widest uppercase text-red-400">
+            <div className="w-12 h-[2px] bg-red-500" />
+            Internship &amp; Admin Portal
           </div>
         </div>
 
         <div className="relative z-10">
-          <p className="text-sm text-blue-200/50">© {new Date().getFullYear()} Zaya Code Hub. All rights reserved.</p>
+          <p className="text-sm text-slate-400">© {new Date().getFullYear()} Zaya Code Hub. All rights reserved.</p>
         </div>
       </div>
 
@@ -243,17 +254,17 @@ function LoginForm() {
           {/* Mobile Logo (Visible only on small screens) */}
           <div className="lg:hidden text-center mb-10">
             <Link href="/" className="inline-flex items-center space-x-2 mb-4">
-              <Code2 className="h-10 w-10 text-blue-600" />
-              <span className="text-2xl font-black tracking-tight text-foreground uppercase">
-                Zaya<span className="text-blue-600">Code</span>Hub
+              <Code2 className="h-10 w-10 text-red-600" />
+              <span className="text-2xl font-black tracking-tight text-foreground uppercase font-heading">
+                Zaya<span className="text-red-600">Code</span>Hub
               </span>
             </Link>
-             <h1 className="text-3xl font-semibold text-foreground">Welcome Back</h1>
+             <h1 className="font-heading text-3xl font-bold text-foreground">Welcome Back</h1>
             <p className="text-slate-500 mt-2">Sign in to your account</p>
           </div>
 
           <div className="hidden lg:block mb-10">
-            <h1 className="text-4xl font-semibold text-slate-900 dark:text-white mb-2">Welcome Back</h1>
+            <h1 className="font-heading text-4xl font-bold text-slate-900 dark:text-white mb-2">Welcome Back</h1>
             <p className="text-slate-500 font-medium">Please enter your credentials to sign in.</p>
           </div>
 
@@ -276,7 +287,7 @@ function LoginForm() {
               <label className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">Email Address</label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
+                  <Mail className="h-5 w-5 text-slate-400 group-focus-within:text-red-600 transition-colors" />
                 </div>
                 <input
                   required
@@ -284,7 +295,7 @@ function LoginForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@zayacodehub.com"
-                  className="w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-slate-950 transition-all text-foreground font-medium"
+                  className="w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:border-red-600 focus:bg-white dark:focus:bg-slate-950 transition-all text-foreground font-medium"
                 />
               </div>
             </div>
@@ -295,7 +306,7 @@ function LoginForm() {
                 <button 
                   type="button"
                   onClick={handleForgotPassword}
-                  className="text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors disabled:text-slate-400"
+                  className="text-sm font-bold text-red-600 hover:text-red-700 transition-colors disabled:text-slate-400"
                   disabled={isLoading}
                 >
                   Forgot password?
@@ -303,7 +314,7 @@ function LoginForm() {
               </div>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
+                  <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-red-600 transition-colors" />
                 </div>
                 <input
                   required
@@ -311,12 +322,12 @@ function LoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-12 pr-12 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-slate-950 transition-all text-foreground font-medium"
+                  className="w-full pl-12 pr-12 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:border-red-600 focus:bg-white dark:focus:bg-slate-950 transition-all text-foreground font-medium"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-blue-600 transition-colors rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-red-600 transition-colors rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
@@ -326,7 +337,7 @@ function LoginForm() {
             <button
               disabled={isLoading}
               type="submit"
-              className="w-full py-4 mt-4 rounded-lg bg-[#002855] text-white font-medium text-base hover:bg-blue-700 disabled:bg-slate-400 transition-all flex items-center justify-center"
+              className="btn-primary w-full py-4 mt-4 text-base disabled:opacity-50"
             >
               {isLoading ? (
                 <Loader2 className="h-6 w-6 animate-spin" />
