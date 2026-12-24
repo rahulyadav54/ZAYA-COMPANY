@@ -1,6 +1,13 @@
 -- ZAYA CODE HUB Admin Performance, RBAC & Audit Log Migration
 -- Safe to run multiple times (idempotent)
 
+-- 0. Ensure required columns exist before indexing
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS last_login TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS login_count INTEGER DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS position TEXT,
+  ADD COLUMN IF NOT EXISTS admin_role TEXT DEFAULT 'super_admin';
+
 -- 1. Performance Indexes on Filtered & Sorted Columns
 CREATE INDEX IF NOT EXISTS idx_applications_status_created ON public.applications(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_applications_applied_at ON public.applications(applied_at DESC);
