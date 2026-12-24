@@ -12,7 +12,7 @@ export async function GET(request: Request) {
     const sort = searchParams.get('sort') || 'created_at.desc';
 
     const [sortCol, sortDir] = sort.split('.');
-    const allowedSortCols = new Set(['created_at', 'full_name', 'last_login', 'position', 'joining_date']);
+    const allowedSortCols = new Set(['created_at', 'full_name', 'last_login', 'position']);
     const orderCol = allowedSortCols.has(sortCol) ? sortCol : 'created_at';
     const ascending = sortDir === 'asc';
 
@@ -25,9 +25,7 @@ export async function GET(request: Request) {
 
       let query = db
         .from('profiles')
-        .select('id, full_name, email, role, position, phone, joining_date, intern_id, last_login, login_count, created_at', {
-          count: 'exact',
-        })
+        .select('*', { count: 'exact' })
         .eq('role', 'intern');
 
       if (search) {
@@ -41,11 +39,19 @@ export async function GET(request: Request) {
         return NextResponse.json({ success: false, error: error.message, interns: [] }, { status: 500 });
       }
 
+      const normalized = (data || []).map((p) => ({
+        ...p,
+        full_name: p.full_name || 'Intern',
+        position: p.position || p.department || 'Intern',
+        joining_date: p.joining_date || p.created_at || new Date().toISOString().split('T')[0],
+        intern_id: p.intern_id || `ZCH-2026-${String(p.id).slice(0, 4).toUpperCase()}`,
+      }));
+
       const queryTimeMs = Math.round(performance.now() - start);
       return NextResponse.json(
         {
           success: true,
-          interns: data || [],
+          interns: normalized,
           pagination: {
             page,
             limit,
@@ -62,7 +68,7 @@ export async function GET(request: Request) {
     const [profRes, appRes] = await Promise.all([
       db
         .from('profiles')
-        .select('id, full_name, email, role, position, phone, joining_date, intern_id, last_login, login_count, created_at')
+        .select('*')
         .order('created_at', { ascending: false })
         .limit(200),
       db
